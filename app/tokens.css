@@ -1,0 +1,69 @@
+/*
+  Tokens lấy từ design-system/README.md (Figma: Mobile / Palette, Mobile / Color, Mobile / Typography).
+  Đổi màu gốc ở nhóm "palette", các màu theo vai trò bên dưới sẽ đổi theo.
+*/
+:root {
+  /* Mobile / Palette */
+  --palette-green-success: #49a340;
+  --palette-indigo-deep: #272c94;
+  --palette-indigo-focus: #7c82fd;
+  --palette-indigo-ink: #303253;
+  --palette-indigo-primary: #3138b4;
+  --palette-indigo-tint: #dfe1ff;
+  --palette-neutral-black: #000000;
+  --palette-neutral-canvas: #d3cece;
+  --palette-neutral-muted: #9596a4;
+  --palette-neutral-off-white: #fbfbfb;
+  --palette-neutral-secondary: #989898;
+  --palette-neutral-secondary-deep: #8f8a8a;
+  --palette-neutral-track: #ddddde;
+  --palette-neutral-warm-white: #fffdfd;
+  --palette-neutral-white: #ffffff;
+  --palette-red-critical: #b4313e;
+
+  /* Mobile / Color */
+  --action-primary: var(--palette-indigo-primary);
+  --action-success: var(--palette-green-success);
+  --background-canvas: var(--palette-neutral-canvas);
+  --background-stage: var(--palette-indigo-deep);
+  --border-brand: var(--palette-indigo-primary);
+  --border-focus: var(--palette-indigo-focus);
+  --border-inverse: var(--palette-neutral-white);
+  --border-neutral: var(--palette-neutral-black);
+  --border-neutral-10: rgb(0 0 0 / 0.1);
+  --border-neutral-30: rgb(0 0 0 / 0.3);
+  --graphic-brand: var(--palette-indigo-primary);
+  --graphic-brand-30: rgb(49 56 180 / 0.3);
+  --graphic-inverse: var(--palette-neutral-white);
+  --graphic-off-white: var(--palette-neutral-off-white);
+  --graphic-system: var(--palette-neutral-black);
+  --progress-indicator: var(--palette-indigo-primary);
+  --progress-track: var(--palette-neutral-track);
+  --surface-default: var(--palette-neutral-white);
+  --surface-disabled-overlay: rgb(0 0 0 / 0.3);
+  --text-brand: var(--palette-indigo-primary);
+  --text-brand-30: rgb(49 56 180 / 0.3);
+  --text-brand-50: rgb(49 56 180 / 0.5);
+  --text-critical: var(--palette-red-critical);
+  --text-highlight: var(--palette-indigo-tint);
+  --text-inverse: var(--palette-neutral-white);
+  --text-muted: var(--palette-neutral-muted);
+  --text-primary: var(--palette-indigo-ink);
+  --text-secondary: var(--palette-neutral-secondary);
+  --text-secondary-deep: var(--palette-neutral-secondary-deep);
+  --text-system: var(--palette-neutral-black);
+  --text-warm-inverse: var(--palette-neutral-warm-white);
+
+  /* Tham chiếu thư viện ngoài (mục 4 trong README design system) */
+  --text-helper: #a5a59d;
+
+  /* Mobile / Typography */
+  --family-mono: "Anonymous Pro", "IBM Plex Mono", ui-monospace, monospace;
+  --family-hand: "Poor Story", "Anonymous Pro", cursive;
+  --size-14: 14px;
+  --size-16: 16px;
+  --size-20: 20px;
+  --size-24: 24px;
+  --size-32: 32px;
+  --size-48: 48px;
+}

@@ -30,6 +30,32 @@ Web app karaoke cho nhóm bạn đi chơi. Laptop nối loa phát video karaoke 
 - Laptop hỏi server mỗi 1 đến 2 giây để nhận lệnh từ điện thoại, nên có độ trễ nhỏ.
 - Nên tắt quảng cáo bằng extension trên trình duyệt của laptop.
 
+## Chạy thử trên máy
+
+Cần Node.js 18.18 trở lên.
+
+```
+npm install
+npm run dev
+```
+
+Mở http://localhost:3000 bằng trình duyệt, bật chế độ điện thoại (F12, Toggle device toolbar) để xem đúng khổ.
+
+Hiện app dùng **dữ liệu giả** lưu trong trình duyệt (`lib/mock.ts`, `lib/store.tsx`), chưa có backend. Muốn làm lại từ đầu thì xóa localStorage của trang.
+
+## Cấu trúc
+
+| Đường dẫn | Màn hình Figma |
+|---|---|
+| `/` | Login |
+| `/home` | Homepage |
+| `/stage` | Stage page, Queue full width (nút mũi tên), Drag (giữ bài để kéo) |
+| `/add` | Add Song Screen |
+
+- `app/tokens.css`: màu và cỡ chữ lấy từ `design-system/README.md`.
+- `components/`: thẻ đang phát, danh sách hàng chờ (kéo thả bằng dnd-kit), chữ chạy.
+- `public/illustrations/`: hình minh họa xuất từ Figma (bản 1x, nên thay bằng SVG).
+
 ## Thiết kế
 
 Bản vẽ các màn hình: https://claude.ai/artifact/FMP2RpEmSDsTno5LJj5WTD (riêng tư).

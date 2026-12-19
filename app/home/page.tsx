@@ -1,0 +1,83 @@
+"use client";
+/* eslint-disable @next/next/no-img-element */
+
+import { useEffect, useState } from "react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { Clock, MapPin } from "@phosphor-icons/react";
+import { useParty } from "@/lib/store";
+import { Vinyl } from "@/components/Vinyl";
+
+function useClock() {
+  const [now, setNow] = useState<Date | null>(null);
+  useEffect(() => {
+    setNow(new Date());
+    const t = setInterval(() => setNow(new Date()), 15_000);
+    return () => clearInterval(t);
+  }, []);
+  if (!now) return "";
+  return now.toLocaleTimeString("en-US", { hour: "2-digit", minute: "2-digit", hour12: true });
+}
+
+/** Màn 2: Homepage */
+export default function HomePage() {
+  const router = useRouter();
+  const { ready, name, state } = useParty();
+  const time = useClock();
+
+  useEffect(() => {
+    if (ready && !name) router.replace("/");
+  }, [ready, name, router]);
+
+  const upNext = state.queue.slice(0, 2);
+
+  return (
+    <main className="page page--stage">
+      <div className="column home">
+        <div className="home__top">
+          <div className="home__meta-row">
+            <Vinyl />
+            <div className="home__meta">
+              <span>
+                <MapPin size={20} aria-hidden="true" />
+                Baoloc, Lam Dong
+              </span>
+              <span>
+                <Clock size={20} aria-hidden="true" />
+                <time suppressHydrationWarning>{time}</time>
+              </span>
+            </div>
+          </div>
+          <h1 className="home__title">
+            Hello,<span className="home__name">{name}</span>
+            <br />
+            Welcome to Sound &amp; Cloud club
+          </h1>
+          <div className="home__party">
+            <Link href="/stage" className="btn btn--light">
+              Join the party!
+            </Link>
+            {state.nowPlaying && (
+              <div className="home__now">
+                <div className="home__now-label">Current playing</div>
+                <div className="home__now-song">{state.nowPlaying.title}</div>
+                {upNext.map((s) => (
+                  <div key={s.id} className="home__now-next">
+                    {s.title}
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </div>
+        <img
+          className="home__crowd"
+          src="/illustrations/party-crowd.png"
+          alt=""
+          width={429}
+          height={381}
+        />
+      </div>
+    </main>
+  );
+}

@@ -1,0 +1,31 @@
+import type { Metadata, Viewport } from "next";
+import "@fontsource/anonymous-pro/400.css";
+import "@fontsource/anonymous-pro/700.css";
+import "@fontsource/ibm-plex-mono/vietnamese-400.css";
+import "@fontsource/ibm-plex-mono/vietnamese-700.css";
+import "@fontsource/poor-story/400.css";
+import "./tokens.css";
+import "./globals.css";
+import { PartyProvider } from "@/lib/store";
+
+export const metadata: Metadata = {
+  title: "Sound & Cloud club",
+  description: "Pick songs from your phone, sing together.",
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  viewportFit: "cover",
+  themeColor: "#272c94",
+};
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <html lang="en">
+      <body>
+        <PartyProvider>{children}</PartyProvider>
+      </body>
+    </html>
+  );
+}
