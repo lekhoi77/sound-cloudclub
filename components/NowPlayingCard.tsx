@@ -6,7 +6,7 @@ import { Vinyl } from "./Vinyl";
 
 /** Thẻ "Currently play". compact = bản thu gọn ở màn Queue full width. */
 export function NowPlayingCard({ compact = false }: { compact?: boolean }) {
-  const { state, skip, togglePause } = useParty();
+  const { state, elapsed, skip, setPaused } = useParty();
   const song = state.nowPlaying;
 
   if (!song) {
@@ -20,7 +20,8 @@ export function NowPlayingCard({ compact = false }: { compact?: boolean }) {
     );
   }
 
-  const pct = Math.min(100, (state.elapsed / song.duration) * 100);
+  const duration = state.position.itemId === song.id ? state.position.duration : 0;
+  const pct = duration > 0 ? Math.min(100, (elapsed / duration) * 100) : 0;
 
   return (
     <section className="now-card" aria-label="Currently playing">
@@ -42,12 +43,12 @@ export function NowPlayingCard({ compact = false }: { compact?: boolean }) {
               role="progressbar"
               aria-label="Song progress"
               aria-valuemin={0}
-              aria-valuemax={song.duration}
-              aria-valuenow={state.elapsed}
+              aria-valuemax={duration || undefined}
+              aria-valuenow={Math.floor(elapsed)}
             >
               <div className="progress__fill" style={{ width: `${pct}%` }} />
             </div>
-            <span>{formatTime(state.elapsed)}</span>
+            <span>{formatTime(elapsed)}</span>
           </div>
         )}
       </div>
@@ -57,7 +58,7 @@ export function NowPlayingCard({ compact = false }: { compact?: boolean }) {
             type="button"
             className="btn btn--outline btn--pause"
             aria-pressed={state.paused}
-            onClick={togglePause}
+            onClick={() => setPaused(!state.paused)}
           >
             {state.paused ? <Play size={16} weight="regular" /> : <Pause size={16} weight="regular" />}
             {state.paused ? "Paused" : "Pause"}

@@ -1,22 +1,45 @@
 export type Song = {
-  /** YouTube video id */
+  /** YouTube video id (11 ký tự) */
   videoId: string;
   title: string;
   /** Ảnh thumbnail, để trống thì hiện ô xám như Figma */
   thumbnail?: string;
-  /** Thời lượng tính bằng giây (chỉ dùng cho thanh tiến trình) */
-  duration: number;
 };
 
 export type QueueItem = Song & {
   id: string;
   addedBy: string;
+  addedAt: number;
+};
+
+/** Vị trí phát do màn laptop (/tv) báo lên */
+export type Position = {
+  itemId: string | null;
+  /** Số giây đã phát tại thời điểm `at` */
+  elapsed: number;
+  /** Thời lượng bài, 0 nếu chưa biết */
+  duration: number;
+  /** Thời điểm báo (ms, Date.now() của server) */
+  at: number;
 };
 
 export type PartyState = {
+  version: number;
   nowPlaying: QueueItem | null;
   queue: QueueItem[];
   paused: boolean;
-  /** Số giây đã phát của bài hiện tại */
-  elapsed: number;
+  position: Position;
+  updatedAt: number;
 };
+
+export type PartyAction =
+  | { type: "add"; song: Song; by: string }
+  | { type: "remove"; id: string }
+  | { type: "jump"; id: string }
+  | { type: "move"; id: string; to: number }
+  | { type: "skip"; fromId: string }
+  | { type: "pause"; paused: boolean }
+  | { type: "progress"; itemId: string; elapsed: number; duration: number }
+  | { type: "ended"; itemId: string };
+
+export type ActionResult = { ok: true; state: PartyState } | { ok: false; error: string; state: PartyState };

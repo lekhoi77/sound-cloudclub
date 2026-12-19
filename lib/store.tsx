@@ -1,76 +1,165 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
-import { initialState, makeItem } from "./mock";
-import type { PartyState, QueueItem, Song } from "./types";
+import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
+import { applyAction, emptyState, estimateElapsed, isQueued as queuedIn } from "./party";
+import type { PartyAction, PartyState, Song } from "./types";
 
 /**
- * Kho dữ liệu tạm, chạy hoàn toàn trên trình duyệt.
- * Khi có backend, các hàm bên dưới sẽ gọi API (Next.js route + Upstash Redis)
- * thay vì sửa state tại chỗ; giao diện không cần đổi.
+ * Kho dữ liệu phía trình duyệt.
+ * - Hỏi /api/party mỗi 1,5 giây (dừng khi tab bị ẩn) để thấy thay đổi của người khác.
+ * - Bấm nút: cập nhật ngay trên máy mình, rồi gửi lệnh lên server; server trả state chuẩn.
  */
 
-const STATE_KEY = "scc.party.v1";
 const NAME_KEY = "scc.name";
+const POLL_MS = 1500;
+
+type SendResult = { ok: true } | { ok: false; error: string };
 
 type Store = {
+  /** Đã đọc xong tên lưu trên máy */
   ready: boolean;
+  /** Đã nhận state lần đầu từ server */
+  loaded: boolean;
+  offline: boolean;
+  notice: string;
+  clearNotice: () => void;
   name: string;
   setName: (name: string) => void;
   state: PartyState;
+  elapsed: number;
   isQueued: (videoId: string) => boolean;
-  addSong: (song: Song) => boolean;
+  addSong: (song: Song) => Promise<SendResult>;
   removeSong: (id: string) => void;
   jumpSong: (id: string) => void;
-  moveSong: (from: number, to: number) => void;
+  moveSong: (id: string, to: number) => void;
   skip: () => void;
-  togglePause: () => void;
+  setPaused: (paused: boolean) => void;
+  /** Chỉ màn laptop dùng */
+  send: (action: PartyAction) => Promise<SendResult>;
 };
 
 const Ctx = createContext<Store | null>(null);
 
-function advance(s: PartyState): PartyState {
-  const [next, ...rest] = s.queue;
-  return { ...s, nowPlaying: next ?? null, queue: rest, elapsed: 0, paused: false };
-}
-
 export function PartyProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
+  const [loaded, setLoaded] = useState(false);
+  const [offline, setOffline] = useState(false);
+  const [notice, setNotice] = useState("");
   const [name, setNameState] = useState("");
-  const [state, setState] = useState<PartyState>(() => initialState());
+  const [state, setState] = useState<PartyState>(emptyState);
+  const [pendingAdds, setPendingAdds] = useState<string[]>([]);
+  const [now, setNow] = useState(() => Date.now());
+
+  const offset = useRef(0); // giờ server - giờ máy
+  const inFlight = useRef(0);
+  const versionRef = useRef(-1);
+
+  const accept = useCallback((next: PartyState, serverTime: number) => {
+    offset.current = serverTime - Date.now();
+    // Bỏ qua phản hồi cũ hơn cái đang có
+    if (next.version < versionRef.current) return;
+    versionRef.current = next.version;
+    setState(next);
+    setLoaded(true);
+    setOffline(false);
+  }, []);
 
   useEffect(() => {
     try {
-      const saved = localStorage.getItem(STATE_KEY);
-      if (saved) setState(JSON.parse(saved) as PartyState);
       setNameState(localStorage.getItem(NAME_KEY) ?? "");
     } catch {
-      /* bộ nhớ trình duyệt không dùng được: giữ dữ liệu mẫu */
+      /* bộ nhớ trình duyệt không dùng được */
     }
     setReady(true);
   }, []);
 
+  // Hỏi server định kỳ
   useEffect(() => {
-    if (!ready) return;
-    try {
-      localStorage.setItem(STATE_KEY, JSON.stringify(state));
-    } catch {
-      /* bỏ qua */
+    let stop = false;
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    async function poll() {
+      if (stop) return;
+      if (document.visibilityState === "visible" && inFlight.current === 0) {
+        try {
+          const res = await fetch("/api/party", { cache: "no-store" });
+          const data = await res.json();
+          if (!res.ok) throw new Error(data.error ?? "Server error");
+          if (inFlight.current === 0) accept(data.state, data.serverTime);
+        } catch (e) {
+          setOffline(true);
+          if (e instanceof Error && /Redis|YOUTUBE/.test(e.message)) setNotice(e.message);
+        }
+      }
+      timer = setTimeout(poll, POLL_MS);
     }
-  }, [state, ready]);
+    poll();
+    const onVisible = () => {
+      if (document.visibilityState === "visible") {
+        clearTimeout(timer);
+        poll();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => {
+      stop = true;
+      clearTimeout(timer);
+      document.removeEventListener("visibilitychange", onVisible);
+    };
+  }, [accept]);
 
-  // Giả lập bài đang phát chạy theo thời gian; hết bài thì tự sang bài kế.
+  // Thông báo tự ẩn sau 4 giây
   useEffect(() => {
-    if (!ready) return;
-    const t = setInterval(() => {
-      setState((s) => {
-        if (!s.nowPlaying || s.paused) return s;
-        if (s.elapsed + 1 >= s.nowPlaying.duration) return advance(s);
-        return { ...s, elapsed: s.elapsed + 1 };
-      });
-    }, 1000);
+    if (!notice) return;
+    const t = setTimeout(() => setNotice(""), 4000);
+    return () => clearTimeout(t);
+  }, [notice]);
+
+  // Đồng hồ cho thanh tiến trình
+  useEffect(() => {
+    const t = setInterval(() => setNow(Date.now()), 1000);
     return () => clearInterval(t);
-  }, [ready]);
+  }, []);
+
+  const send = useCallback(
+    async (action: PartyAction): Promise<SendResult> => {
+      inFlight.current += 1;
+      // Cập nhật ngay trên máy mình cho mượt (trừ "add" vì server mới biết mã bài)
+      if (action.type !== "add") {
+        setState((s) => {
+          try {
+            return applyAction(s, action, Date.now() + offset.current);
+          } catch {
+            return s;
+          }
+        });
+      }
+      try {
+        const res = await fetch("/api/party", {
+          method: "POST",
+          headers: { "content-type": "application/json" },
+          body: JSON.stringify(action),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (!res.ok) return { ok: false, error: data.error ?? "Something went wrong. Try again." };
+        versionRef.current = -1; // tin state server vừa trả
+        accept(data.state, data.serverTime);
+        return { ok: true };
+      } catch {
+        setOffline(true);
+        return { ok: false, error: "Can't reach the server. Check your Wi-Fi." };
+      } finally {
+        inFlight.current -= 1;
+      }
+    },
+    [accept],
+  );
+
+  const report = useCallback(
+    (r: SendResult) => {
+      if (!r.ok) setNotice(r.error);
+    },
+    [],
+  );
 
   const setName = useCallback((n: string) => {
     setNameState(n);
@@ -82,66 +171,56 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const isQueued = useCallback(
-    (videoId: string) =>
-      state.nowPlaying?.videoId === videoId || state.queue.some((q) => q.videoId === videoId),
-    [state],
+    (videoId: string) => queuedIn(state, videoId) || pendingAdds.includes(videoId),
+    [state, pendingAdds],
   );
 
   const addSong = useCallback(
-    (song: Song) => {
-      if (isQueued(song.videoId)) return false;
-      const item: QueueItem = makeItem(song, name || "Guest");
-      setState((s) =>
-        s.nowPlaying ? { ...s, queue: [...s.queue, item] } : { ...s, nowPlaying: item, elapsed: 0 },
-      );
-      return true;
+    async (song: Song) => {
+      setPendingAdds((p) => [...p, song.videoId]);
+      const r = await send({ type: "add", song, by: name || "Guest" });
+      setPendingAdds((p) => p.filter((v) => v !== song.videoId));
+      report(r);
+      return r;
     },
-    [isQueued, name],
+    [send, name, report],
   );
 
-  const removeSong = useCallback((id: string) => {
-    setState((s) => ({ ...s, queue: s.queue.filter((q) => q.id !== id) }));
-  }, []);
-
-  const jumpSong = useCallback((id: string) => {
-    setState((s) => {
-      const item = s.queue.find((q) => q.id === id);
-      if (!item) return s;
-      return { ...s, queue: [item, ...s.queue.filter((q) => q.id !== id)] };
-    });
-  }, []);
-
-  const moveSong = useCallback((from: number, to: number) => {
-    setState((s) => {
-      if (from === to || from < 0 || to < 0 || from >= s.queue.length || to >= s.queue.length) return s;
-      const q = [...s.queue];
-      const [it] = q.splice(from, 1);
-      q.splice(to, 0, it);
-      return { ...s, queue: q };
-    });
-  }, []);
-
-  const skip = useCallback(() => setState((s) => advance(s)), []);
-  const togglePause = useCallback(() => setState((s) => ({ ...s, paused: !s.paused })), []);
-
-  const value = useMemo(
+  const value = useMemo<Store>(
     () => ({
       ready,
+      loaded,
+      offline,
+      notice,
+      clearNotice: () => setNotice(""),
       name,
       setName,
       state,
+      elapsed: estimateElapsed(state, now + offset.current),
       isQueued,
       addSong,
-      removeSong,
-      jumpSong,
-      moveSong,
-      skip,
-      togglePause,
+      removeSong: (id) => void send({ type: "remove", id }).then(report),
+      jumpSong: (id) => void send({ type: "jump", id }).then(report),
+      moveSong: (id, to) => void send({ type: "move", id, to }).then(report),
+      skip: () => {
+        if (state.nowPlaying) void send({ type: "skip", fromId: state.nowPlaying.id }).then(report);
+      },
+      setPaused: (paused) => void send({ type: "pause", paused }).then(report),
+      send,
     }),
-    [ready, name, setName, state, isQueued, addSong, removeSong, jumpSong, moveSong, skip, togglePause],
+    [ready, loaded, offline, notice, name, setName, state, now, isQueued, addSong, send, report],
   );
 
-  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+  return (
+    <Ctx.Provider value={value}>
+      {children}
+      {(notice || offline) && (
+        <div className="toast" role="status" onClick={() => setNotice("")}>
+          {notice || "Can't reach the server. Retrying…"}
+        </div>
+      )}
+    </Ctx.Provider>
+  );
 }
 
 export function useParty() {

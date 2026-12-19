@@ -1,15 +1,16 @@
 "use client";
 /* eslint-disable @next/next/no-img-element */
 
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { CheckCircle, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
-import { mockSearch } from "@/lib/mock";
 import type { Song } from "@/lib/types";
 import { Vinyl } from "@/components/Vinyl";
 import { Marquee } from "@/components/Marquee";
+
+const LINK = /(youtu\.be\/|youtube\.com\/)/i;
 
 /** Màn 6: Add a song */
 export default function AddSongPage() {
@@ -18,22 +19,40 @@ export default function AddSongPage() {
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Song[] | null>(null);
   const [loading, setLoading] = useState(false);
+  const [error, setError] = useState("");
+  const [usingMock, setUsingMock] = useState(false);
+  const reqId = useRef(0);
 
   useEffect(() => {
     if (ready && !name) router.replace("/");
   }, [ready, name, router]);
 
-  // Mở màn hình là có sẵn gợi ý; tìm khi bấm Enter để đỡ tốn lượt gọi YouTube.
-  useEffect(() => {
-    void run("");
-  }, []);
-
+  // Chỉ tìm khi bấm Enter (hoặc dán link) để đỡ tốn lượt gọi YouTube.
   async function run(q: string) {
+    const text = q.trim();
+    if (!text) {
+      setResults(null);
+      setError("");
+      return;
+    }
+    const id = ++reqId.current;
     setLoading(true);
+    setError("");
     try {
-      setResults(await mockSearch(q));
+      const res = await fetch(`/api/search?q=${encodeURIComponent(text)}`, { cache: "no-store" });
+      const data = await res.json().catch(() => ({}));
+      if (id !== reqId.current) return;
+      if (!res.ok) {
+        setResults(null);
+        setError(data.error ?? "Search failed. Try again.");
+        return;
+      }
+      setResults(data.items ?? []);
+      setUsingMock(data.source === "mock");
+    } catch {
+      if (id === reqId.current) setError("Can't reach the server. Check your Wi-Fi.");
     } finally {
-      setLoading(false);
+      if (id === reqId.current) setLoading(false);
     }
   }
 
@@ -55,6 +74,7 @@ export default function AddSongPage() {
           role="search"
           onSubmit={(e) => {
             e.preventDefault();
+            (document.activeElement as HTMLElement | null)?.blur();
             void run(query);
           }}
         >
@@ -69,16 +89,30 @@ export default function AddSongPage() {
             placeholder="Search or paste URL"
             value={query}
             onChange={(e) => {
-              setQuery(e.target.value);
-              if (!e.target.value) void run("");
+              const v = e.target.value;
+              setQuery(v);
+              if (!v) void run("");
+              else if (LINK.test(v)) void run(v);
             }}
             autoComplete="off"
+            autoFocus
           />
         </form>
 
         {loading && <p className="add__status">Searching…</p>}
-        {!loading && results?.length === 0 && (
+        {!loading && error && (
+          <p className="add__status add__status--error" role="alert">
+            {error}
+          </p>
+        )}
+        {!loading && !error && results === null && (
+          <p className="add__status">Type a song name and press Enter, or paste a YouTube link.</p>
+        )}
+        {!loading && !error && results?.length === 0 && (
           <p className="add__status">No karaoke found. Try another name or paste a YouTube link.</p>
+        )}
+        {!loading && usingMock && results && results.length > 0 && (
+          <p className="add__status">Demo results: YOUTUBE_API_KEY isn&apos;t set yet.</p>
         )}
 
         <ol className="results" aria-busy={loading}>
@@ -106,7 +140,7 @@ export default function AddSongPage() {
                       <button
                         type="button"
                         className="btn btn--outline result__btn"
-                        onClick={() => addSong(song)}
+                        onClick={() => void addSong(song)}
                       >
                         <Plus size={16} />
                         Add to queue

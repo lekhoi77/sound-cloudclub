@@ -22,13 +22,15 @@ Web app karaoke cho nhóm bạn đi chơi. Laptop nối loa phát video karaoke 
 - Đổi tone, chấm điểm (do dùng trình phát YouTube).
 - Mã phòng: cả nhóm dùng chung một link và một hàng chờ.
 
-## Dự kiến kỹ thuật
+## Đưa lên Vercel (làm một lần)
 
-- Next.js, host trên Vercel.
-- Upstash Redis (cài từ Vercel) để giữ hàng chờ và lệnh điều khiển.
-- YouTube Data API v3, tìm bằng `search.list` với `videoEmbeddable=true` để bỏ video bị chặn phát ngoài YouTube. Mã API để trong biến môi trường `YOUTUBE_API_KEY`.
-- Laptop hỏi server mỗi 1 đến 2 giây để nhận lệnh từ điện thoại, nên có độ trễ nhỏ.
-- Nên tắt quảng cáo bằng extension trên trình duyệt của laptop.
+1. **Tạo project:** trên vercel.com chọn Add New, Project, rồi import repo `sound-cloudclub` và bấm Deploy.
+2. **Nối Redis:** trong project, mở tab Storage, chọn Upstash for Redis, tạo database (gói Free) và Connect vào project. Vercel tự thêm biến `KV_REST_API_URL` và `KV_REST_API_TOKEN`.
+3. **Tạo mã YouTube:** vào console.cloud.google.com, tạo project, bật **YouTube Data API v3** (APIs & Services, Library), rồi tạo API key (Credentials, Create credentials, API key). Nên giới hạn key chỉ cho YouTube Data API v3.
+4. **Thêm mã vào Vercel:** Settings, Environment Variables, thêm `YOUTUBE_API_KEY`, rồi vào Deployments và Redeploy bản mới nhất.
+5. **Hát:** trên laptop nối loa mở `https://<tên-project>.vercel.app/tv`, bấm **Start the party**. Mọi người quét mã QR trên màn hình.
+
+Mẹo: laptop mở bằng trình duyệt có extension chặn quảng cáo, và bấm F11 cho toàn màn hình.
 
 ## Chạy thử trên máy
 
@@ -39,21 +41,33 @@ npm install
 npm run dev
 ```
 
-Mở http://localhost:3000 bằng trình duyệt, bật chế độ điện thoại (F12, Toggle device toolbar) để xem đúng khổ.
+- Điện thoại: http://localhost:3000 (bật chế độ điện thoại bằng F12, Toggle device toolbar).
+- Laptop: http://localhost:3000/tv
 
-Hiện app dùng **dữ liệu giả** lưu trong trình duyệt (`lib/mock.ts`, `lib/store.tsx`), chưa có backend. Muốn làm lại từ đầu thì xóa localStorage của trang.
+Không có `.env.local` thì app vẫn chạy: hàng chờ lưu trong bộ nhớ server, ô tìm bài dùng danh sách mẫu (mã video giả nên laptop sẽ báo lỗi và tự qua bài, muốn phát thật thì dán link YouTube). Xem `.env.example` để nối Redis và YouTube khi chạy trên máy.
+
+## Cách hoạt động
+
+- **Hàng chờ** lưu ở Redis, một khóa duy nhất cho cả nhóm. Mỗi lần ghi có số version, hai người bấm cùng lúc thì người sau tự đọc lại rồi áp lệnh, không ai bị mất bài.
+- **Điện thoại** hỏi `/api/party` mỗi 1,5 giây (dừng khi khóa màn hình), bấm nút thì gửi lệnh `POST /api/party`.
+- **Laptop** (`/tv`) phát bằng trình phát YouTube chính thức, làm theo lệnh Pause/Skip, báo vị trí phát mỗi 5 giây để điện thoại hiện thanh tiến trình. Hết bài hoặc video bị chủ kênh chặn thì tự qua bài kế.
+- **Tìm bài** (`/api/search`): YouTube Data API, tự thêm chữ "karaoke", chỉ lấy video cho phát ngoài YouTube, lưu kết quả 6 tiếng để tìm lại không tốn lượt. Dán link thì dùng oEmbed, không tốn lượt.
+- **Lượt tìm:** mỗi lần tìm tốn 100 trong 10.000 đơn vị miễn phí mỗi ngày, tức khoảng 100 lần tìm mới mỗi ngày.
 
 ## Cấu trúc
 
-| Đường dẫn | Màn hình Figma |
+| Đường dẫn | Màn hình |
 |---|---|
 | `/` | Login |
 | `/home` | Homepage |
 | `/stage` | Stage page, Queue full width (nút mũi tên), Drag (giữ bài để kéo) |
 | `/add` | Add Song Screen |
+| `/tv` | Laptop: mã QR và trình phát (chưa có trong Figma) |
 
+- `lib/party.ts`: logic hàng chờ (thêm, xóa, Jump, kéo thả, qua bài, tạm dừng).
+- `lib/server/`: lưu Redis và gọi YouTube, chỉ chạy trên server.
+- `lib/store.tsx`: kho dữ liệu phía trình duyệt.
 - `app/tokens.css`: màu và cỡ chữ lấy từ `design-system/README.md`.
-- `components/`: thẻ đang phát, danh sách hàng chờ (kéo thả bằng dnd-kit), chữ chạy.
 - `public/illustrations/`: hình minh họa xuất từ Figma (bản 1x, nên thay bằng SVG).
 
 ## Thiết kế

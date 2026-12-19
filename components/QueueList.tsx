@@ -54,7 +54,7 @@ export function QueueList({ mode }: { mode: Mode }) {
   function onDragEnd(e: DragEndEvent) {
     const from = ids.indexOf(String(e.active.id));
     const to = e.over ? ids.indexOf(String(e.over.id)) : -1;
-    if (from >= 0 && to >= 0) moveSong(from, to);
+    if (from >= 0 && to >= 0 && from !== to) moveSong(String(e.active.id), to);
     finishDrag();
   }
   function finishDrag() {
