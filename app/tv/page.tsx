@@ -156,7 +156,6 @@ export default function TvPage() {
               Sound &amp; Cloud club
             </div>
             <h1 className="tv__title">Scan to pick a song</h1>
-            <p className="tv__text">Open your phone camera, scan the code, search a song and tap Add to queue.</p>
             {joinUrl && <p className="tv__url">{joinUrl.replace(/^https?:\/\//, "")}</p>}
             {!started ? (
               <button type="button" className="btn btn--light tv__start" onClick={() => setStarted(true)}>

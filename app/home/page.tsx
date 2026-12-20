@@ -4,7 +4,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { Clock, MapPin } from "@phosphor-icons/react";
+import { Clock, MapPin, QrCode } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
 import { Vinyl } from "@/components/Vinyl";
 import { useLocationName } from "@/lib/useLocation";
@@ -60,6 +60,10 @@ export default function HomePage() {
           <div className="home__party">
             <Link href="/stage" className="btn btn--light">
               Join the party!
+            </Link>
+            <Link href="/tv" className="btn btn--ghost-inverse btn--wide">
+              QR Party
+              <QrCode size={20} aria-hidden="true" />
             </Link>
             {state.nowPlaying && (
               <div className="home__now">
