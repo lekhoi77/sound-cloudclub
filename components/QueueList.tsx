@@ -14,6 +14,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
+import { CSS } from "@dnd-kit/utilities";
 import { ArrowLineUp, XCircle } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
 import type { QueueItem } from "@/lib/types";
@@ -128,21 +129,21 @@ function Row(props: {
   onRemove: () => void;
 }) {
   const { item, index, mode, expanded, dragging, dimmed } = props;
-  const { setNodeRef, listeners, transform, transition } = useSortable({ id: item.id });
+  const { setNodeRef, listeners, transform, transition } = useSortable({ id: item.id, transition: { duration: 240, easing: "cubic-bezier(0.25, 1, 0.5, 1)" } });
   const isNext = index === 0;
 
-  // Chỉ bài đang kéo mới di chuyển theo tay; các bài khác đứng yên và có vạch trắng báo chỗ thả.
-  const style: React.CSSProperties = dragging && transform
-    ? { transform: `translate3d(0, ${Math.round(transform.y)}px, 0)`, transition }
-    : {};
+  // Bài đang kéo theo ngón tay; các bài khác trượt nhường chỗ (có hiệu ứng mượt)
+  const style: React.CSSProperties = {
+    transform: CSS.Translate.toString(transform),
+    transition: dragging ? "none" : transition,
+  };
 
-  const cls = ["q-item", dragging && "q-item--dragging", dimmed && "q-item--dim"]
+  const cls = ["q-item", dragging && "q-item--dragging"]
     .filter(Boolean)
     .join(" ");
 
   return (
     <li ref={setNodeRef} className={cls} style={style} {...listeners}>
-      {props.lineTop && <span className="q-item__drop q-item__drop--top" aria-hidden="true" />}
       <div className="q-item__row">
         <button
           type="button"
@@ -174,7 +175,6 @@ function Row(props: {
           </button>
         </div>
       )}
-      {props.lineBottom && <span className="q-item__drop q-item__drop--bottom" aria-hidden="true" />}
     </li>
   );
 }
