@@ -126,33 +126,46 @@ button {
 }
 
 /* ---------- 1. Login ---------- */
+/* Cả màn vừa trong chiều cao nhìn thấy được (svh), chừa chỗ cho thanh công cụ nổi của Safari ở đáy,
+   để ô nhập tên và nút Get Started luôn nằm trong vùng chạm được. */
 .login {
-  padding-top: 72px;
-  padding-bottom: 48px;
-  gap: 42px;
+  min-height: 100svh;
+  justify-content: space-between;
+  padding-top: max(20px, env(safe-area-inset-top));
+  padding-bottom: calc(max(env(safe-area-inset-bottom), 0px) + 96px);
+  gap: clamp(10px, 2.6svh, 32px);
 }
 .login__art {
   width: 100%;
   height: auto;
+  max-height: 27svh;
+  object-fit: contain;
+  object-position: left center;
   display: block;
+  flex: 0 1 auto;
+  min-height: 0;
 }
 .login__hello {
   display: flex;
   align-items: center;
-  gap: 32px;
+  gap: 16px;
+}
+.login__hello .vinyl {
+  width: clamp(56px, 11svh, 96px);
+  height: auto;
 }
 .login__title {
   flex: 1;
   margin: 0;
-  font-size: var(--size-48);
+  font-size: clamp(34px, 6svh, var(--size-48));
   font-weight: 700;
-  line-height: normal;
+  line-height: 1.05;
   color: var(--text-brand);
 }
 .login__form {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 12px;
 }
 .login__label {
   font-size: var(--size-20);
