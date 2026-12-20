@@ -240,7 +240,7 @@ button {
   flex-direction: column;
   justify-content: center;
   gap: 32px;
-  padding: 40px 18px 16px;
+  padding: max(68px, calc(env(safe-area-inset-top) + 20px)) 18px 16px;
 }
 .home__meta-row {
   display: flex;
@@ -304,7 +304,7 @@ button {
 
 /* ---------- 3–5. Stage ---------- */
 .stage {
-  padding-top: 24px;
+  padding-top: max(68px, calc(env(safe-area-inset-top) + 20px));
   padding-bottom: 40px;
 }
 .stage__title {
@@ -532,7 +532,7 @@ button {
 
 /* ---------- 6. Add song ---------- */
 .add {
-  padding: 20px 20px 40px;
+  padding: max(68px, calc(env(safe-area-inset-top) + 20px)) 20px 40px;
   gap: 24px;
   max-width: 430px;
 }
