@@ -27,6 +27,15 @@ export default function AddSongPage() {
   const [importMsg, setImportMsg] = useState("");
   const [importing, setImporting] = useState(false);
   const [detail, setDetail] = useState<Song | null>(null);
+  const [leaving, setLeaving] = useState(false);
+
+  // Đóng: trượt ra bên phải rồi mới về Stage
+  function close(e?: { preventDefault: () => void }) {
+    e?.preventDefault();
+    if (leaving) return;
+    setLeaving(true);
+    setTimeout(() => router.push("/stage"), 220);
+  }
 
   useEffect(() => {
     if (ready && !name) router.replace("/");
@@ -98,7 +107,7 @@ export default function AddSongPage() {
           dupes++;
           continue;
         }
-        const r = await addSong(song);
+        const r = await addSong(song, { silent: true });
         if (r.ok) added++;
         else if (/already/i.test(r.error)) dupes++;
         else failed++;
@@ -116,7 +125,7 @@ export default function AddSongPage() {
   }
 
   return (
-    <main className="page page--light">
+    <main className={`page page--light page--add${leaving ? " page--leaving" : ""}`}>
       <div className="column add">
         <div className="add__head">
           <h1 className="add__title">
@@ -133,7 +142,7 @@ export default function AddSongPage() {
               <DownloadSimple size={24} />
             </button>
           </h1>
-          <Link href="/stage" className="icon-btn add__close" aria-label="Close">
+          <Link href="/stage" className="icon-btn add__close" aria-label="Close" onClick={close}>
             <X size={24} />
           </Link>
         </div>

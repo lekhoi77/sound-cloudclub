@@ -2,6 +2,7 @@
 
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
 import { applyAction, emptyState, estimateElapsed, isQueued as queuedIn } from "./party";
+import { Info, WarningCircle } from "@phosphor-icons/react";
 import type { PartyAction, PartyState, Song } from "./types";
 
 /**
@@ -32,7 +33,7 @@ type Store = {
   isQueued: (videoId: string) => boolean;
   /** Hỏi server ngay để thấy bài người khác vừa thêm */
   refresh: () => Promise<void>;
-  addSong: (song: Song) => Promise<SendResult>;
+  addSong: (song: Song, opts?: { silent?: boolean }) => Promise<SendResult>;
   removeSong: (id: string) => void;
   jumpSong: (id: string) => void;
   moveSong: (id: string, to: number) => void;
@@ -48,7 +49,12 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
   const [ready, setReady] = useState(false);
   const [loaded, setLoaded] = useState(false);
   const [offline, setOffline] = useState(false);
-  const [notice, setNotice] = useState("");
+  const [toast, setToast] = useState<{ id: number; text: string; kind: "info" | "error" } | null>(null);
+  const toastId = useRef(0);
+  const notice = toast?.text ?? "";
+  const setNotice = useCallback((text: string, kind: "info" | "error" = "error") => {
+    setToast(text ? { id: ++toastId.current, text, kind } : null);
+  }, []);
   const [name, setNameState] = useState("");
   const [state, setState] = useState<PartyState>(emptyState);
   const [pendingAdds, setPendingAdds] = useState<string[]>([]);
@@ -111,12 +117,12 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
     };
   }, [accept]);
 
-  // Thông báo tự ẩn sau 4 giây
+  // Thông báo tự ẩn sau 3 giây
   useEffect(() => {
-    if (!notice) return;
-    const t = setTimeout(() => setNotice(""), 4000);
+    if (!toast) return;
+    const t = setTimeout(() => setToast(null), 3000);
     return () => clearTimeout(t);
-  }, [notice]);
+  }, [toast]);
 
   // Đồng hồ cho thanh tiến trình
   useEffect(() => {
@@ -159,10 +165,11 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
   );
 
   const report = useCallback(
-    (r: SendResult) => {
+    (r: SendResult, okText?: string) => {
       if (!r.ok) setNotice(r.error);
+      else if (okText) setNotice(okText, "info");
     },
-    [],
+    [setNotice],
   );
 
   const setName = useCallback((n: string) => {
@@ -191,7 +198,7 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
   }, [accept]);
 
   const addSong = useCallback(
-    async (song: Song) => {
+    async (song: Song, opts?: { silent?: boolean }) => {
       setPendingAdds((p) => [...p, song.videoId]);
       const r = await send({ type: "add", song, by: name || "Guest" });
       setPendingAdds((p) => p.filter((v) => v !== song.videoId));
@@ -199,7 +206,7 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
         // Người khác vừa thêm bài này: không báo lỗi, chỉ cập nhật để nút hiện "Added"
         await refresh();
       } else {
-        report(r);
+        report(r, opts?.silent ? undefined : "Song added");
       }
       return r;
     },
@@ -212,7 +219,7 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
       loaded,
       offline,
       notice,
-      clearNotice: () => setNotice(""),
+      clearNotice: () => setToast(null),
       name,
       setName,
       state,
@@ -221,11 +228,11 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
       isQueued,
       refresh,
       addSong,
-      removeSong: (id) => void send({ type: "remove", id }).then(report),
-      jumpSong: (id) => void send({ type: "jump", id }).then(report),
-      moveSong: (id, to) => void send({ type: "move", id, to }).then(report),
+      removeSong: (id) => void send({ type: "remove", id }).then((r) => report(r, "Song removed")),
+      jumpSong: (id) => void send({ type: "jump", id }).then((r) => report(r, "Playing next")),
+      moveSong: (id, to) => void send({ type: "move", id, to }).then((r) => report(r, `Moved to ${ordinal(to + 1)}`)),
       skip: () => {
-        if (state.nowPlaying) void send({ type: "skip", fromId: state.nowPlaying.id }).then(report);
+        if (state.nowPlaying) void send({ type: "skip", fromId: state.nowPlaying.id }).then((r) => report(r, "Skipped"));
       },
       setPaused: (paused) => void send({ type: "pause", paused }).then(report),
       send,
@@ -236,9 +243,19 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
   return (
     <Ctx.Provider value={value}>
       {children}
-      {(notice || offline) && (
-        <div className="toast" role="status" onClick={() => setNotice("")}>
-          {notice || "Can't reach the server. Retrying…"}
+      {(toast || offline) && (
+        <div
+          key={toast?.id ?? "offline"}
+          className={`toast${toast?.kind === "error" || !toast ? " toast--error" : ""}`}
+          role="status"
+          onClick={() => setToast(null)}
+        >
+          {!toast || toast.kind === "error" ? (
+            <WarningCircle size={24} aria-hidden="true" />
+          ) : (
+            <Info size={24} aria-hidden="true" />
+          )}
+          <span>{toast?.text ?? "Can't reach the server. Retrying…"}</span>
         </div>
       )}
     </Ctx.Provider>
@@ -249,6 +266,12 @@ export function useParty() {
   const v = useContext(Ctx);
   if (!v) throw new Error("useParty phải nằm trong PartyProvider");
   return v;
+}
+
+function ordinal(n: number) {
+  const r = n % 100;
+  if (r >= 11 && r <= 13) return `${n}th`;
+  return `${n}${["th", "st", "nd", "rd"][n % 10 > 3 ? 0 : n % 10]}`;
 }
 
 export function formatTime(sec: number) {

@@ -10,10 +10,12 @@ import "./tokens.css";
 import "./globals.css";
 import { PartyProvider } from "@/lib/store";
 import { NoZoom } from "@/components/NoZoom";
+import { ThemeColor } from "@/components/ThemeColor";
 
 export const metadata: Metadata = {
   title: "Sound & Cloud club",
   description: "Pick songs from your phone, sing together.",
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], shortcut: "/icon.svg" },
 };
 
 export const viewport: Viewport = {
@@ -30,6 +32,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
     <html lang="en">
       <body>
         <NoZoom />
+        <ThemeColor />
         <PartyProvider>{children}</PartyProvider>
       </body>
     </html>
