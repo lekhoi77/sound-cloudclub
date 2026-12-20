@@ -360,9 +360,10 @@ button {
   display: flex;
   gap: 8px;
 }
-.now-card__controls .btn--pause {
-  min-width: 101px;
-  justify-content: space-between;
+.now-card__controls .btn {
+  flex: 1 1 0;
+  min-width: 0;
+  justify-content: center;
 }
 .now-card--empty {
   color: var(--text-brand);
