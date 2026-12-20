@@ -4,11 +4,12 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
+import { CheckCircle, FileText, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
 import type { Song } from "@/lib/types";
 import { Vinyl } from "@/components/Vinyl";
 import { Marquee } from "@/components/Marquee";
+import { parseImportText } from "@/lib/importList";
 
 const LINK = /(youtu\.be\/|youtube\.com\/)/i;
 
@@ -22,6 +23,9 @@ export default function AddSongPage() {
   const [error, setError] = useState("");
   const [usingMock, setUsingMock] = useState(false);
   const reqId = useRef(0);
+  const fileRef = useRef<HTMLInputElement>(null);
+  const [importMsg, setImportMsg] = useState("");
+  const [importing, setImporting] = useState(false);
 
   useEffect(() => {
     if (ready && !name) router.replace("/");
@@ -54,6 +58,52 @@ export default function AddSongPage() {
     } finally {
       if (id === reqId.current) setLoading(false);
     }
+  }
+
+  // Nhập danh sách từ file .txt: mỗi dòng một link YouTube, thêm lần lượt theo thứ tự trong file
+  async function importFile(file: File) {
+    if (file.size > 200_000) {
+      setImportMsg("That file is too big. Use a .txt with one YouTube link per line.");
+      return;
+    }
+    const { links, ignored, overLimit } = parseImportText(await file.text());
+    if (links.length === 0) {
+      setImportMsg("No YouTube links found. Put one link on each line.");
+      return;
+    }
+    setImporting(true);
+    let added = 0;
+    let dupes = 0;
+    let failed = 0;
+    for (let i = 0; i < links.length; i++) {
+      setImportMsg(`Importing ${i + 1} of ${links.length}…`);
+      try {
+        const res = await fetch(`/api/search?q=${encodeURIComponent(links[i])}`, { cache: "no-store" });
+        const data = await res.json().catch(() => ({}));
+        const song: Song | undefined = res.ok ? data.items?.[0] : undefined;
+        if (!song) {
+          failed++;
+          continue;
+        }
+        if (isQueued(song.videoId)) {
+          dupes++;
+          continue;
+        }
+        const r = await addSong(song);
+        if (r.ok) added++;
+        else if (/already/i.test(r.error)) dupes++;
+        else failed++;
+      } catch {
+        failed++;
+      }
+    }
+    const parts = [`Added ${added} song${added === 1 ? "" : "s"}`];
+    if (dupes) parts.push(`${dupes} already in the queue`);
+    if (failed) parts.push(`${failed} couldn't be added`);
+    if (ignored) parts.push(`${ignored} line${ignored === 1 ? "" : "s"} skipped`);
+    if (overLimit) parts.push(`${overLimit} over the limit of 50`);
+    setImportMsg(`${parts.join(", ")}.`);
+    setImporting(false);
   }
 
   return (
@@ -98,6 +148,35 @@ export default function AddSongPage() {
             autoFocus
           />
         </form>
+
+        <div className="import">
+          <input
+            ref={fileRef}
+            type="file"
+            accept=".txt,text/plain"
+            hidden
+            onChange={(e) => {
+              const f = e.target.files?.[0];
+              e.target.value = "";
+              if (f) void importFile(f);
+            }}
+          />
+          <button
+            type="button"
+            className="btn btn--text import__btn"
+            disabled={importing}
+            onClick={() => fileRef.current?.click()}
+          >
+            <FileText size={16} />
+            Import a .txt list
+          </button>
+          <span className="import__hint">One YouTube link per line</span>
+        </div>
+        {importMsg && (
+          <p className="add__status" role="status">
+            {importMsg}
+          </p>
+        )}
 
         {loading && <p className="add__status">Searching…</p>}
         {!loading && error && (

@@ -896,3 +896,18 @@ button {
   max-width: 100%;
   height: auto;
 }
+
+/* Nhập danh sách từ file .txt */
+.import {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+}
+.import__btn:disabled {
+  opacity: 0.5;
+}
+.import__hint {
+  font-size: var(--size-14);
+  color: var(--text-muted);
+}
