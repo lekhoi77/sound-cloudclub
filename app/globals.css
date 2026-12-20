@@ -6,8 +6,15 @@
 
 html {
   /* iPhone tự phóng chữ trong các khối rộng (như chữ chạy ngang): tắt để mọi chữ đúng cỡ */
-  -webkit-text-size-adjust: 100%;
-  text-size-adjust: 100%;
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
+}
+body,
+button,
+.marquee,
+.marquee * {
+  -webkit-text-size-adjust: none;
+  text-size-adjust: none;
 }
 html,
 body {
