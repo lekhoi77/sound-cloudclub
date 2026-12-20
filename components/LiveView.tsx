@@ -7,17 +7,10 @@ import { useParty } from "@/lib/store";
 import { loadYouTubeApi, YT_PAUSED, YT_PLAYING, type YTPlayer } from "@/lib/yt";
 import { Vinyl } from "./Vinyl";
 
-/** Lệch quá số giây này so với laptop thì tua lại cho khớp */
-const MAX_DRIFT = 5;
-/** Sau mỗi lần tua hoặc ra lệnh, chờ ít nhất từng này mili giây rồi mới can thiệp tiếp */
-const COOLDOWN = 10_000;
-
-const YT_UNSTARTED = -1;
-const YT_CUED = 5;
-
 /**
- * Nút icon + màn xem live: phát đúng video đang chạy trên laptop,
- * tắt tiếng (tiếng đã ra loa), tự canh theo giây đang hát của laptop.
+ * Nút icon + màn xem live: phát đúng bài đang hát trên laptop, tắt tiếng (tiếng đã ra loa).
+ * Mở ra thì bắt đầu từ chỗ laptop đang hát, rồi cứ để video chạy tự nhiên, không canh lại giây.
+ * Laptop đổi bài thì màn này đổi theo.
  */
 export function LiveButton({ className = "", header = false }: { className?: string; header?: boolean }) {
   const { state } = useParty();
@@ -55,7 +48,6 @@ function LiveView({ onClose }: { onClose: () => void }) {
   const loadedRef = useRef<string | null>(null);
   const latest = useRef({ state, elapsed });
   latest.current = { state, elapsed };
-  const lastAct = useRef(0); // lần cuối ra lệnh tua / phát cho trình phát
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const [failed, setFailed] = useState(false);
@@ -75,42 +67,27 @@ function LiveView({ onClose }: { onClose: () => void }) {
     };
   }, []);
 
+  /** Chỉ chạy khi mở màn hoặc laptop đổi bài: nạp video mới, bắt đầu từ giây laptop đang hát. */
   function sync() {
     const p = playerRef.current;
     if (!p || !readyRef.current) return;
     const { state: s, elapsed: e } = latest.current;
     if (!s.nowPlaying) {
       p.pauseVideo();
+      loadedRef.current = null;
       return;
     }
     if (loadedRef.current !== s.nowPlaying.id) {
       loadedRef.current = s.nowPlaying.id;
-      lastAct.current = Date.now();
       setFailed(false);
       p.loadVideoById({ videoId: s.nowPlaying.videoId, startSeconds: Math.max(0, Math.floor(e)) });
       p.mute();
       return;
     }
+    // Cùng bài: để video chạy tự nhiên. Chỉ nghe lệnh Pause / Play của cả nhóm.
     const ps = p.getPlayerState();
-    if (s.paused) {
-      if (ps === YT_PLAYING) p.pauseVideo();
-      return;
-    }
-    // Đang tải hoặc đệm thì để yên, đừng ra lệnh dồn dập (làm video bật tắt liên tục)
-    if (ps === YT_PAUSED || ps === YT_UNSTARTED || ps === YT_CUED) {
-      if (Date.now() - lastAct.current > 3000) {
-        lastAct.current = Date.now();
-        p.playVideo();
-      }
-      return;
-    }
-    // Chỉ canh lại giây khi đang phát bình thường và đã qua thời gian chờ
-    if (ps === YT_PLAYING && Date.now() - lastAct.current > COOLDOWN) {
-      if (Math.abs(p.getCurrentTime() - e) > MAX_DRIFT) {
-        lastAct.current = Date.now();
-        p.seekTo(e, true);
-      }
-    }
+    if (s.paused && ps === YT_PLAYING) p.pauseVideo();
+    if (!s.paused && ps === YT_PAUSED) p.playVideo();
   }
 
   useEffect(() => {
@@ -132,10 +109,8 @@ function LiveView({ onClose }: { onClose: () => void }) {
         },
       });
     });
-    const t = setInterval(sync, 2000);
     return () => {
       cancelled = true;
-      clearInterval(t);
       playerRef.current?.destroy();
       playerRef.current = null;
       readyRef.current = false;
@@ -144,11 +119,11 @@ function LiveView({ onClose }: { onClose: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [mounted]);
 
-  // Bài đổi, tạm dừng, hoặc lệnh mới từ server
+  // Chỉ khi laptop đổi bài hoặc có người bấm Pause / Play
   useEffect(() => {
     sync();
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.nowPlaying?.id, state.paused, state.version]);
+  }, [state.nowPlaying?.id, state.paused]);
 
   if (!mounted) return null;
 
