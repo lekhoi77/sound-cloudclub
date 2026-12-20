@@ -5,6 +5,7 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import QRCode from "qrcode";
 import { useParty } from "@/lib/store";
 import { Vinyl } from "@/components/Vinyl";
+import { loadYouTubeApi, YT_ENDED, YT_PAUSED, YT_PLAYING, type YTPlayer } from "@/lib/yt";
 
 /**
  * Màn laptop: mở trang này trên laptop nối loa.
@@ -12,60 +13,6 @@ import { Vinyl } from "@/components/Vinyl";
  * - Phát bài đang phát trong hàng chờ, nghe lệnh Pause / Skip từ điện thoại.
  * - Hết bài hoặc video bị chặn thì tự qua bài kế.
  */
-
-type YTPlayer = {
-  loadVideoById(id: string): void;
-  playVideo(): void;
-  pauseVideo(): void;
-  stopVideo(): void;
-  getCurrentTime(): number;
-  getDuration(): number;
-  getPlayerState(): number;
-  destroy(): void;
-};
-type YTNamespace = {
-  Player: new (
-    el: HTMLElement,
-    opts: {
-      width?: string;
-      height?: string;
-      playerVars?: Record<string, number | string>;
-      events?: {
-        onReady?: () => void;
-        onStateChange?: (e: { data: number }) => void;
-        onError?: (e: { data: number }) => void;
-      };
-    },
-  ) => YTPlayer;
-};
-declare global {
-  interface Window {
-    YT?: YTNamespace;
-    onYouTubeIframeAPIReady?: () => void;
-  }
-}
-
-const YT_ENDED = 0;
-const YT_PLAYING = 1;
-const YT_PAUSED = 2;
-
-function loadYouTubeApi(): Promise<YTNamespace> {
-  return new Promise((resolve) => {
-    if (window.YT?.Player) return resolve(window.YT);
-    const prev = window.onYouTubeIframeAPIReady;
-    window.onYouTubeIframeAPIReady = () => {
-      prev?.();
-      resolve(window.YT!);
-    };
-    if (!document.querySelector("script[data-yt-api]")) {
-      const s = document.createElement("script");
-      s.src = "https://www.youtube.com/iframe_api";
-      s.async = true;
-      s.dataset.ytApi = "1";
-      document.head.appendChild(s);
-    }
-  });
-}
 
 export default function TvPage() {
   const { state, send, loaded } = useParty();
@@ -163,7 +110,7 @@ export default function TvPage() {
     if (loadedIdRef.current !== s.nowPlaying.id) {
       loadedIdRef.current = s.nowPlaying.id;
       setPlayerError("");
-      p.loadVideoById(s.nowPlaying.videoId);
+      p.loadVideoById({ videoId: s.nowPlaying.videoId });
       if (s.paused) setTimeout(() => p.pauseVideo(), 500);
       return;
     }

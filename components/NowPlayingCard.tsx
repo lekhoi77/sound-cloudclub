@@ -3,6 +3,7 @@
 import { FastForward, Pause, Play } from "@phosphor-icons/react";
 import { formatTime, useParty } from "@/lib/store";
 import { Vinyl } from "./Vinyl";
+import { LiveButton } from "./LiveView";
 
 /** Thẻ "Currently play". compact = bản thu gọn ở màn Queue full width. */
 export function NowPlayingCard({ compact = false }: { compact?: boolean }) {
@@ -31,8 +32,11 @@ export function NowPlayingCard({ compact = false }: { compact?: boolean }) {
             <Vinyl size="sm" />
             {state.paused ? "Paused" : "Currently play"}
           </div>
-          <div className="now-card__by">
-            By <b>{song.addedBy}</b>
+          <div className="now-card__side">
+            <div className="now-card__by">
+              By <b>{song.addedBy}</b>
+            </div>
+            <LiveButton className="live-btn--card" />
           </div>
         </div>
         <h2 className="now-card__title">{song.title}</h2>

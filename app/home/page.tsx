@@ -7,6 +7,8 @@ import { useRouter } from "next/navigation";
 import { Clock, MapPin } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
 import { Vinyl } from "@/components/Vinyl";
+import { LiveButton } from "@/components/LiveView";
+import { useLocationName } from "@/lib/useLocation";
 
 function useClock() {
   const [now, setNow] = useState<Date | null>(null);
@@ -24,6 +26,7 @@ export default function HomePage() {
   const router = useRouter();
   const { ready, name, state } = useParty();
   const time = useClock();
+  const place = useLocationName();
 
   useEffect(() => {
     if (ready && !name) router.replace("/");
@@ -38,10 +41,12 @@ export default function HomePage() {
           <div className="home__meta-row">
             <Vinyl />
             <div className="home__meta">
-              <span>
-                <MapPin size={20} aria-hidden="true" />
-                Baoloc, Lam Dong
-              </span>
+              {place && (
+                <span>
+                  <MapPin size={20} aria-hidden="true" />
+                  {place}
+                </span>
+              )}
               <span>
                 <Clock size={20} aria-hidden="true" />
                 <time suppressHydrationWarning>{time}</time>
@@ -59,7 +64,10 @@ export default function HomePage() {
             </Link>
             {state.nowPlaying && (
               <div className="home__now">
-                <div className="home__now-label">Current playing</div>
+                <div className="home__now-head">
+                  <div className="home__now-label">Current playing</div>
+                  <LiveButton className="live-btn--home" />
+                </div>
                 <div className="home__now-song">{state.nowPlaying.title}</div>
                 {upNext.map((s) => (
                   <div key={s.id} className="home__now-next">
