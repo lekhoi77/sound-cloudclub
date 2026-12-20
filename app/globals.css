@@ -149,10 +149,11 @@ button {
    để ô nhập tên và nút Get Started luôn nằm trong vùng chạm được. */
 .login {
   min-height: 100svh;
-  justify-content: space-between;
-  padding-top: max(20px, env(safe-area-inset-top));
+  justify-content: flex-start;
+  /* chừa chỗ dưới thanh trạng thái của iPhone: nằm trong vùng đó chữ sẽ bị làm mờ */
+  padding-top: max(68px, calc(env(safe-area-inset-top) + 20px));
   padding-bottom: calc(max(env(safe-area-inset-bottom), 0px) + 96px);
-  gap: clamp(10px, 2.6svh, 32px);
+  gap: clamp(14px, 2.6svh, 28px);
 }
 .login__art {
   width: 100%;
