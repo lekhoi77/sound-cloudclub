@@ -80,7 +80,7 @@ export default function HomePage() {
         </div>
         <img
           className="home__crowd"
-          src="/illustrations/party-crowd.png"
+          src="/illustrations/home-crowd.svg"
           alt=""
           width={429}
           height={381}

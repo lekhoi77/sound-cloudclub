@@ -2,6 +2,8 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useCallback, useEffect, useRef, useState } from "react";
+import Link from "next/link";
+import { CaretLeft } from "@phosphor-icons/react";
 import QRCode from "qrcode";
 import { useParty } from "@/lib/store";
 import { Vinyl } from "@/components/Vinyl";
@@ -150,6 +152,10 @@ export default function TvPage() {
 
       {(!started || idle) && (
         <section className="tv__idle">
+          <Link href="/home" className="tv__back">
+            <CaretLeft size={20} aria-hidden="true" />
+            Back to home
+          </Link>
           <div className="tv__intro">
             <div className="tv__brand">
               <Vinyl />

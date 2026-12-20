@@ -34,7 +34,7 @@ export default function StagePage() {
             <h1 className="empty-stage__title">Seem so empty here</h1>
             <img
               className="empty-stage__art"
-              src="/illustrations/empty-stage.png"
+              src="/illustrations/empty-stage.svg"
               alt=""
               width={339}
               height={320}

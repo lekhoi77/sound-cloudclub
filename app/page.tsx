@@ -34,7 +34,7 @@ export default function LoginPage() {
       <div className="column login">
         <img
           className="login__art"
-          src="/illustrations/binoculars.png"
+          src="/illustrations/login.svg"
           alt=""
           width={393}
           height={229}
