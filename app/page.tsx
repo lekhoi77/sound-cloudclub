@@ -37,7 +37,7 @@ export default function LoginPage() {
         <p className="login__credit">
           A product of{" "}
           <a href="https://www.linkedin.com/in/vxlkhoi/" target="_blank" rel="noopener noreferrer">
-            lefactuer
+            lefacteur
           </a>
         </p>
         <img
