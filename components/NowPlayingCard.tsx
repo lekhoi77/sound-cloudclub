@@ -7,7 +7,7 @@ import { Marquee } from "./Marquee";
 
 /** Thẻ "Currently play". compact = bản thu gọn ở màn Queue full width. */
 export function NowPlayingCard({ compact = false }: { compact?: boolean }) {
-  const { state, elapsed, skip, setPaused } = useParty();
+  const { state, elapsed, skip, setPaused, screenOffline } = useParty();
   const song = state.nowPlaying;
 
   if (!song) {
@@ -51,8 +51,17 @@ export function NowPlayingCard({ compact = false }: { compact?: boolean }) {
             >
               <div className="progress__fill" style={{ width: `${pct}%` }} />
             </div>
-            <span>{formatTime(elapsed)}</span>
+            <span>{screenOffline ? "--:--" : formatTime(elapsed)}</span>
           </div>
+        )}
+        {screenOffline && (
+          <p className="now-card__warn" role="status">
+            No screen is playing yet.{" "}
+            <a href="/tv" target="_blank" rel="noreferrer">
+              Open the player
+            </a>{" "}
+            on the laptop and press Start the party.
+          </p>
         )}
       </div>
       {!compact && (

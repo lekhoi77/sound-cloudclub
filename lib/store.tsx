@@ -27,6 +27,8 @@ type Store = {
   setName: (name: string) => void;
   state: PartyState;
   elapsed: number;
+  /** Chưa có màn hình nào (trang /tv) đang phát: laptop chưa mở /tv hoặc đã đóng */
+  screenOffline: boolean;
   isQueued: (videoId: string) => boolean;
   addSong: (song: Song) => Promise<SendResult>;
   removeSong: (id: string) => void;
@@ -197,6 +199,7 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
       setName,
       state,
       elapsed: estimateElapsed(state, now + offset.current),
+      screenOffline: isScreenOffline(state, now + offset.current),
       isQueued,
       addSong,
       removeSong: (id) => void send({ type: "remove", id }).then(report),
@@ -233,4 +236,16 @@ export function formatTime(sec: number) {
   const m = Math.floor(sec / 60);
   const s = Math.floor(sec % 60);
   return `${String(m).padStart(2, "0")}:${String(s).padStart(2, "0")}`;
+}
+
+/**
+ * Trang /tv báo tiến độ mỗi 5 giây khi đang phát. Quá 20 giây không có báo cáo nào
+ * (bài vừa chạy chưa có, hoặc đã mất) tức là không có màn hình nào đang phát.
+ */
+const SCREEN_GRACE_MS = 20_000;
+function isScreenOffline(state: PartyState, serverNow: number) {
+  const p = state.position;
+  if (!state.nowPlaying || p.itemId !== state.nowPlaying.id) return false;
+  if (state.paused) return false;
+  return serverNow - p.at > SCREEN_GRACE_MS;
 }

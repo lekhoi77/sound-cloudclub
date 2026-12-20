@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { Broadcast, MonitorPlay, X } from "@phosphor-icons/react";
+import { Broadcast, MonitorPlay, SpeakerHigh, SpeakerSlash, X } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
 import {
   loadYouTubeApi,
@@ -48,8 +48,11 @@ export function LiveButton({ className = "", header = false }: { className?: str
 }
 
 function LiveView({ onClose }: { onClose: () => void }) {
-  const { state, elapsed } = useParty();
+  const { state, elapsed, screenOffline } = useParty();
   const song = state.nowPlaying;
+  const [sound, setSound] = useState(false);
+  const soundRef = useRef(false);
+  soundRef.current = sound;
 
   const hostRef = useRef<HTMLDivElement>(null);
   const playerRef = useRef<YTPlayer | null>(null);
@@ -94,7 +97,7 @@ function LiveView({ onClose }: { onClose: () => void }) {
       setFailed(false);
       setNeedsTap(false);
       p.loadVideoById({ videoId: s.nowPlaying.videoId, startSeconds: Math.max(0, Math.floor(e)) });
-      p.mute();
+      if (!soundRef.current) p.mute();
       return;
     }
     // Cùng bài: để video chạy tự nhiên. Chỉ nghe lệnh Pause / Play của cả nhóm.
@@ -120,7 +123,7 @@ function LiveView({ onClose }: { onClose: () => void }) {
       return;
     }
     tries.current++;
-    p.mute();
+    if (!soundRef.current) p.mute();
     p.playVideo();
   }
 
@@ -136,7 +139,7 @@ function LiveView({ onClose }: { onClose: () => void }) {
         events: {
           onReady: () => {
             readyRef.current = true;
-            playerRef.current?.mute();
+            if (!soundRef.current) playerRef.current?.mute();
             sync();
           },
           onStateChange: (e) => {
@@ -174,6 +177,20 @@ function LiveView({ onClose }: { onClose: () => void }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.nowPlaying?.id, state.paused]);
 
+  function toggleSound() {
+    const p = playerRef.current;
+    const next = !sound;
+    setSound(next);
+    if (!p) return;
+    if (next) {
+      p.unMute();
+      p.setVolume(100);
+      p.playVideo();
+    } else {
+      p.mute();
+    }
+  }
+
   if (!mounted) return null;
 
   return createPortal(
@@ -183,9 +200,21 @@ function LiveView({ onClose }: { onClose: () => void }) {
           <Vinyl size="sm" />
           {song ? (state.paused ? "Paused" : "Live on the laptop") : "Nothing is playing"}
         </div>
-        <button type="button" className="icon-btn live__close" onClick={onClose} aria-label="Close live view">
-          <X size={28} />
-        </button>
+        <div className="live__actions">
+          <button
+            type="button"
+            className="live__sound"
+            onClick={toggleSound}
+            aria-pressed={sound}
+            aria-label={sound ? "Turn the sound off" : "Turn the sound on"}
+          >
+            {sound ? <SpeakerHigh size={24} weight="fill" /> : <SpeakerSlash size={24} weight="fill" />}
+            {sound ? "Sound on" : "Sound off"}
+          </button>
+          <button type="button" className="icon-btn live__close" onClick={onClose} aria-label="Close live view">
+            <X size={28} />
+          </button>
+        </div>
       </div>
 
       <div className="live__screen">
@@ -199,7 +228,7 @@ function LiveView({ onClose }: { onClose: () => void }) {
                 tries.current = 0;
                 setNeedsTap(false);
                 const p = playerRef.current;
-                p?.mute();
+                if (!soundRef.current) p?.mute();
                 p?.playVideo();
               }}
             >
@@ -218,7 +247,12 @@ function LiveView({ onClose }: { onClose: () => void }) {
         <div className="live__info">
           <h2>{song.title}</h2>
           <p>
-            By <b>{song.addedBy}</b> · Muted, the sound plays on the laptop speakers
+            By <b>{song.addedBy}</b> ·{" "}
+            {sound
+              ? "Sound on. If the player page is also open, turn this off to avoid an echo."
+              : screenOffline
+                ? "No screen is playing, so there is no sound yet. Tap Sound off to hear it here."
+                : "Muted, the sound plays on the laptop speakers"}
           </p>
         </div>
       )}

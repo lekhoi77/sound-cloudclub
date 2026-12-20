@@ -1020,3 +1020,36 @@ button {
   font-size: var(--size-20);
   font-weight: 700;
 }
+
+.now-card__warn {
+  margin: 8px 0 0;
+  font-size: var(--size-14);
+  color: var(--text-primary);
+}
+.now-card__warn a {
+  color: var(--text-brand);
+  text-decoration: underline;
+}
+.live__actions {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.live__sound {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 44px;
+  padding: 0 14px;
+  color: var(--text-inverse);
+  font-size: var(--size-16);
+  font-weight: 700;
+  border: 1px solid currentColor;
+  border-radius: 999px;
+  background: rgb(0 0 0 / 0.35);
+  pointer-events: auto;
+}
+.live__sound[aria-pressed="true"] {
+  background: var(--text-inverse);
+  color: var(--background-stage);
+}
