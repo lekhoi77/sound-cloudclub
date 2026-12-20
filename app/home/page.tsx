@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Clock, MapPin, QrCode } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
 import { Vinyl } from "@/components/Vinyl";
+import { HomeCrowd } from "@/components/HomeCrowd";
 import { useLocationName } from "@/lib/useLocation";
 
 function useClock() {
@@ -38,7 +39,7 @@ export default function HomePage() {
       <div className="column home">
         <div className="home__top">
           <div className="home__meta-row">
-            <Vinyl />
+            <Vinyl spin />
             <div className="home__meta">
               {place && (
                 <span>
@@ -78,13 +79,7 @@ export default function HomePage() {
             )}
           </div>
         </div>
-        <img
-          className="home__crowd"
-          src="/illustrations/home-crowd.svg"
-          alt=""
-          width={429}
-          height={381}
-        />
+        <HomeCrowd />
       </div>
     </main>
   );

@@ -15,7 +15,7 @@ const LINK = /(youtu\.be\/|youtube\.com\/)/i;
 /** Màn 6: Add a song */
 export default function AddSongPage() {
   const router = useRouter();
-  const { ready, name, isQueued, addSong } = useParty();
+  const { ready, name, isQueued, addSong, refresh } = useParty();
   const [query, setQuery] = useState("");
   const [results, setResults] = useState<Song[] | null>(null);
   const [loading, setLoading] = useState(false);
@@ -60,6 +60,7 @@ export default function AddSongPage() {
         return;
       }
       setResults(data.items ?? []);
+      void refresh(); // lấy hàng chờ mới nhất để nút "Added" đúng
       setUsingMock(data.source === "mock");
     } catch {
       if (id === reqId.current) setError("Can't reach the server. Check your Wi-Fi.");

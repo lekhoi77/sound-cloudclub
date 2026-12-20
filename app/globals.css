@@ -241,7 +241,7 @@ button {
 }
 .home__title {
   margin: 0;
-  font-size: var(--size-48);
+  font-size: 38px;
   font-weight: 700;
   line-height: normal;
   color: var(--text-inverse);

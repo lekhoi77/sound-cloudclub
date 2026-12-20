@@ -30,6 +30,8 @@ type Store = {
   /** Chưa có màn hình nào (trang /tv) đang phát: laptop chưa mở /tv hoặc đã đóng */
   screenOffline: boolean;
   isQueued: (videoId: string) => boolean;
+  /** Hỏi server ngay để thấy bài người khác vừa thêm */
+  refresh: () => Promise<void>;
   addSong: (song: Song) => Promise<SendResult>;
   removeSong: (id: string) => void;
   jumpSong: (id: string) => void;
@@ -177,15 +179,31 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
     [state, pendingAdds],
   );
 
+  const refresh = useCallback(async () => {
+    if (inFlight.current > 0) return;
+    try {
+      const res = await fetch("/api/party", { cache: "no-store" });
+      const data = await res.json();
+      if (res.ok && inFlight.current === 0) accept(data.state, data.serverTime);
+    } catch {
+      /* lần hỏi định kỳ sau sẽ thử lại */
+    }
+  }, [accept]);
+
   const addSong = useCallback(
     async (song: Song) => {
       setPendingAdds((p) => [...p, song.videoId]);
       const r = await send({ type: "add", song, by: name || "Guest" });
       setPendingAdds((p) => p.filter((v) => v !== song.videoId));
-      report(r);
+      if (!r.ok && /already/i.test(r.error)) {
+        // Người khác vừa thêm bài này: không báo lỗi, chỉ cập nhật để nút hiện "Added"
+        await refresh();
+      } else {
+        report(r);
+      }
       return r;
     },
-    [send, name, report],
+    [send, name, report, refresh],
   );
 
   const value = useMemo<Store>(
@@ -201,6 +219,7 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
       elapsed: estimateElapsed(state, now + offset.current),
       screenOffline: isScreenOffline(state, now + offset.current),
       isQueued,
+      refresh,
       addSong,
       removeSong: (id) => void send({ type: "remove", id }).then(report),
       jumpSong: (id) => void send({ type: "jump", id }).then(report),
@@ -211,7 +230,7 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
       setPaused: (paused) => void send({ type: "pause", paused }).then(report),
       send,
     }),
-    [ready, loaded, offline, notice, name, setName, state, now, isQueued, addSong, send, report],
+    [ready, loaded, offline, notice, name, setName, state, now, isQueued, refresh, addSong, send, report],
   );
 
   return (
