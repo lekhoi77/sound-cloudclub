@@ -76,6 +76,7 @@ export default function StagePage() {
       </div>
 
       <div className={`panel${addOpen ? " panel--open" : ""}`} aria-hidden={!addOpen}>
+        <div className="panel__cap" aria-hidden="true" />
         <AddSongPanel active={addOpen} onClose={() => setAddOpen(false)} />
       </div>
     </main>

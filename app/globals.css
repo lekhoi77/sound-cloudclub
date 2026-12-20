@@ -1174,7 +1174,7 @@ button {
 /* Thanh tìm kiếm dính trên cùng khi cuộn danh sách */
 .search-row--sticky {
   position: sticky;
-  top: 0;
+  top: var(--search-stick, 48px);
   z-index: 5;
   margin: -12px -20px;
   padding: 12px 20px;
@@ -1274,4 +1274,20 @@ button {
   .home__qr {
     display: none;
   }
+}
+
+/* Dải trắng cố định ở mép trên bảng Add song: nằm dưới vùng thanh trạng thái của iPhone,
+   nên chữ cuộn qua đó không lòi ra và thanh tìm kiếm dính ngay dưới nó. */
+.panel {
+  --panel-cap: max(60px, calc(env(safe-area-inset-top) + 16px));
+  --search-stick: calc(var(--panel-cap) - 12px);
+}
+.panel__cap {
+  position: sticky;
+  top: 0;
+  z-index: 6;
+  height: var(--panel-cap);
+  margin-bottom: calc(var(--panel-cap) * -1);
+  background: var(--surface-default);
+  pointer-events: none;
 }
