@@ -179,7 +179,7 @@ button {
 }
 .login__help {
   margin: 0;
-  font-family: var(--family-hand);
+  font-family: "Inter", system-ui, sans-serif;
   font-weight: 400;
   font-size: 14px; /* 16 - 2 */
   line-height: 1.2;

@@ -4,6 +4,8 @@ import "@fontsource/anonymous-pro/700.css";
 import "@fontsource/ibm-plex-mono/vietnamese-400.css";
 import "@fontsource/ibm-plex-mono/vietnamese-700.css";
 import "@fontsource/poor-story/400.css";
+import "@fontsource/inter/vietnamese-400.css";
+import "@fontsource/inter/latin-400.css";
 import "./tokens.css";
 import "./globals.css";
 import { PartyProvider } from "@/lib/store";
