@@ -2,13 +2,13 @@
 /* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowsInSimple, ArrowsOutSimple, Plus } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
 import { NowPlayingCard } from "@/components/NowPlayingCard";
 import { AppHeader } from "@/components/AppHeader";
 import { QueueList } from "@/components/QueueList";
+import { AddSongPanel } from "@/components/AddSongPanel";
 
 /**
  * Màn 3: Stage page (thẻ đang phát đầy đủ + hàng chờ)
@@ -19,11 +19,20 @@ export default function StagePage() {
   const router = useRouter();
   const { ready, name, state } = useParty();
   const [full, setFull] = useState(false);
+  const [addOpen, setAddOpen] = useState(false);
   const empty = !state.nowPlaying && state.queue.length === 0;
 
   useEffect(() => {
     if (ready && !name) router.replace("/");
   }, [ready, name, router]);
+
+  // Khoá cuộn trang phía sau khi bảng Add song đang mở
+  useEffect(() => {
+    document.body.style.overflow = addOpen ? "hidden" : "";
+    return () => {
+      document.body.style.overflow = "";
+    };
+  }, [addOpen]);
 
   return (
     <main className="page page--stage">
@@ -56,12 +65,16 @@ export default function StagePage() {
               {full ? <ArrowsInSimple size={24} /> : <ArrowsOutSimple size={24} />}
             </button>
           </h2>
-          <Link href="/add" className="btn btn--ghost-inverse">
+          <button type="button" className="btn btn--ghost-inverse" onClick={() => setAddOpen(true)}>
             <Plus size={16} />
             Add song
-          </Link>
+          </button>
         </div>
         {!empty && <QueueList mode={full ? "full" : "stage"} />}
+      </div>
+
+      <div className={`panel${addOpen ? " panel--open" : ""}`} aria-hidden={!addOpen}>
+        <AddSongPanel active={addOpen} onClose={() => setAddOpen(false)} />
       </div>
     </main>
   );

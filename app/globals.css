@@ -1212,33 +1212,32 @@ button {
   overflow-wrap: anywhere;
 }
 
-/* Panel Add song trượt từ phải sang trái khi mở, và trượt ngược lại khi đóng */
-.page--add {
-  overflow-x: hidden;
-  animation: add-in 0.32s cubic-bezier(0.22, 1, 0.36, 1);
+/* Bảng Add song nằm đè lên Stage, trượt từ phải sang trái (và ngược lại khi đóng).
+   Luôn được dựng sẵn nên mở ra là hiện đủ chữ ngay, không phải chờ vẽ. */
+.panel {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: var(--surface-default);
+  transform: translate3d(100%, 0, 0);
+  visibility: hidden;
+  will-change: transform;
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s linear 0.38s;
 }
-.page--leaving {
-  animation: add-out 0.22s cubic-bezier(0.55, 0, 0.8, 0.4) forwards;
+.panel--open {
+  transform: translate3d(0, 0, 0);
+  visibility: visible;
+  transition: transform 0.38s cubic-bezier(0.32, 0.72, 0, 1), visibility 0s;
 }
-@keyframes add-in {
-  from {
-    transform: translateX(100%);
-  }
-  to {
-    transform: none;
-  }
-}
-@keyframes add-out {
-  from {
-    transform: none;
-  }
-  to {
-    transform: translateX(100%);
-  }
+.page--panel {
+  min-height: 100%;
+  background: var(--surface-default);
 }
 @media (prefers-reduced-motion: reduce) {
-  .page--add,
-  .page--leaving {
-    animation: none;
+  .panel,
+  .panel--open {
+    transition: none;
   }
 }
