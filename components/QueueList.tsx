@@ -14,7 +14,7 @@ import {
   type DragStartEvent,
 } from "@dnd-kit/core";
 import { SortableContext, useSortable, verticalListSortingStrategy } from "@dnd-kit/sortable";
-import { ArrowLineUp, FastForward, XCircle } from "@phosphor-icons/react";
+import { ArrowLineUp, XCircle } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
 import type { QueueItem } from "@/lib/types";
 
@@ -156,17 +156,7 @@ function Row(props: {
           </span>
           <span className="q-item__by">By {item.addedBy}</span>
         </button>
-        {isNext ? (
-          <span className="q-item__next">Next</span>
-        ) : (
-          mode === "stage" &&
-          !expanded && (
-            <button type="button" className="btn btn--text" onClick={props.onJump}>
-              <FastForward size={16} />
-              Jump
-            </button>
-          )
-        )}
+        {isNext && <span className="q-item__next">Next</span>}
       </div>
       {expanded && (
         <div className="q-item__actions">

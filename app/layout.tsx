@@ -9,6 +9,7 @@ import "@fontsource/inter/latin-400.css";
 import "./tokens.css";
 import "./globals.css";
 import { PartyProvider } from "@/lib/store";
+import { NoZoom } from "@/components/NoZoom";
 
 export const metadata: Metadata = {
   title: "Sound & Cloud club",
@@ -18,6 +19,8 @@ export const metadata: Metadata = {
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
+  maximumScale: 1,
+  userScalable: false,
   viewportFit: "cover",
   themeColor: "#272c94",
 };
@@ -26,6 +29,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
   return (
     <html lang="en">
       <body>
+        <NoZoom />
         <PartyProvider>{children}</PartyProvider>
       </body>
     </html>

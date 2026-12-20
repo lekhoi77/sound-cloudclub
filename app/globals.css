@@ -8,6 +8,9 @@ html,
 body {
   margin: 0;
   padding: 0;
+  /* Không kéo quá mép màn hình (bật nảy / kéo để tải lại) và không phóng to bằng hai ngón */
+  overscroll-behavior: none;
+  touch-action: manipulation;
 }
 
 body {
@@ -331,7 +334,7 @@ button {
 }
 .now-card__title {
   margin: 4px 0 0;
-  font-size: var(--size-24);
+  font-size: var(--size-20);
   font-weight: 700;
   line-height: normal;
   color: var(--text-brand);
