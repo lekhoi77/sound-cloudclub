@@ -4,11 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Broadcast, MonitorPlay, X } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
-import { loadYouTubeApi, YT_PLAYING, type YTPlayer } from "@/lib/yt";
+import { loadYouTubeApi, YT_PAUSED, YT_PLAYING, type YTPlayer } from "@/lib/yt";
 import { Vinyl } from "./Vinyl";
 
 /** Lệch quá số giây này so với laptop thì tua lại cho khớp */
-const MAX_DRIFT = 3;
+const MAX_DRIFT = 5;
+/** Sau mỗi lần tua hoặc ra lệnh, chờ ít nhất từng này mili giây rồi mới can thiệp tiếp */
+const COOLDOWN = 10_000;
+
+const YT_UNSTARTED = -1;
+const YT_CUED = 5;
 
 /**
  * Nút icon + màn xem live: phát đúng video đang chạy trên laptop,
@@ -50,6 +55,9 @@ function LiveView({ onClose }: { onClose: () => void }) {
   const loadedRef = useRef<string | null>(null);
   const latest = useRef({ state, elapsed });
   latest.current = { state, elapsed };
+  const lastAct = useRef(0); // lần cuối ra lệnh tua / phát cho trình phát
+  const onCloseRef = useRef(onClose);
+  onCloseRef.current = onClose;
   const [failed, setFailed] = useState(false);
   const [mounted, setMounted] = useState(false);
 
@@ -57,7 +65,7 @@ function LiveView({ onClose }: { onClose: () => void }) {
 
   // Đóng bằng phím Esc, khoá cuộn nền
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onClose();
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && onCloseRef.current();
     window.addEventListener("keydown", onKey);
     const prev = document.body.style.overflow;
     document.body.style.overflow = "hidden";
@@ -65,7 +73,7 @@ function LiveView({ onClose }: { onClose: () => void }) {
       window.removeEventListener("keydown", onKey);
       document.body.style.overflow = prev;
     };
-  }, [onClose]);
+  }, []);
 
   function sync() {
     const p = playerRef.current;
@@ -77,6 +85,7 @@ function LiveView({ onClose }: { onClose: () => void }) {
     }
     if (loadedRef.current !== s.nowPlaying.id) {
       loadedRef.current = s.nowPlaying.id;
+      lastAct.current = Date.now();
       setFailed(false);
       p.loadVideoById({ videoId: s.nowPlaying.videoId, startSeconds: Math.max(0, Math.floor(e)) });
       p.mute();
@@ -87,8 +96,21 @@ function LiveView({ onClose }: { onClose: () => void }) {
       if (ps === YT_PLAYING) p.pauseVideo();
       return;
     }
-    if (ps !== YT_PLAYING) p.playVideo();
-    if (Math.abs(p.getCurrentTime() - e) > MAX_DRIFT) p.seekTo(e, true);
+    // Đang tải hoặc đệm thì để yên, đừng ra lệnh dồn dập (làm video bật tắt liên tục)
+    if (ps === YT_PAUSED || ps === YT_UNSTARTED || ps === YT_CUED) {
+      if (Date.now() - lastAct.current > 3000) {
+        lastAct.current = Date.now();
+        p.playVideo();
+      }
+      return;
+    }
+    // Chỉ canh lại giây khi đang phát bình thường và đã qua thời gian chờ
+    if (ps === YT_PLAYING && Date.now() - lastAct.current > COOLDOWN) {
+      if (Math.abs(p.getCurrentTime() - e) > MAX_DRIFT) {
+        lastAct.current = Date.now();
+        p.seekTo(e, true);
+      }
+    }
   }
 
   useEffect(() => {
