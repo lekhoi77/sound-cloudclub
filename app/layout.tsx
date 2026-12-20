@@ -16,7 +16,7 @@ export const metadata: Metadata = {
   title: "Sound & Cloud club",
   description: "Pick songs from your phone, sing together.",
   appleWebApp: { capable: true, title: "Sound&Cloud", statusBarStyle: "black-translucent" },
-  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], shortcut: "/icon.svg" },
+  icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], shortcut: "/icon.svg", apple: [{ url: "/apple-icon.png", sizes: "180x180", type: "image/png" }] },
 };
 
 export const viewport: Viewport = {
