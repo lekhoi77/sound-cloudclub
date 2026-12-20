@@ -1,4 +1,5 @@
 "use client";
+/* eslint-disable @next/next/no-img-element */
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
@@ -6,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { ArrowsInSimple, ArrowsOutSimple, Plus } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
 import { NowPlayingCard } from "@/components/NowPlayingCard";
+import { AppHeader } from "@/components/AppHeader";
 import { QueueList } from "@/components/QueueList";
 
 /**
@@ -17,6 +19,7 @@ export default function StagePage() {
   const router = useRouter();
   const { ready, name, state } = useParty();
   const [full, setFull] = useState(false);
+  const empty = !state.nowPlaying && state.queue.length === 0;
 
   useEffect(() => {
     if (ready && !name) router.replace("/");
@@ -25,8 +28,21 @@ export default function StagePage() {
   return (
     <main className="page page--stage">
       <div className={`column stage${full ? " stage--full" : ""}`}>
-        {!full && <h1 className="stage__title">A Bird is singing now</h1>}
-        <NowPlayingCard compact={full} />
+        <AppHeader />
+        {empty ? (
+          <section className="empty-stage" aria-label="Nothing is playing">
+            <h1 className="empty-stage__title">Seem so empty here</h1>
+            <img
+              className="empty-stage__art"
+              src="/illustrations/empty-stage.png"
+              alt=""
+              width={339}
+              height={320}
+            />
+          </section>
+        ) : (
+          <NowPlayingCard compact={full} />
+        )}
         <div className="queue-head">
           <h2 className="queue-head__title" style={{ margin: 0, fontWeight: 700 }}>
             Queue({state.queue.length})
@@ -45,7 +61,7 @@ export default function StagePage() {
             Add song
           </Link>
         </div>
-        <QueueList mode={full ? "full" : "stage"} />
+        {!empty && <QueueList mode={full ? "full" : "stage"} />}
       </div>
     </main>
   );

@@ -451,11 +451,8 @@ button {
   color: var(--text-primary);
   line-height: normal;
 }
-.q-item__title span:last-child {
+.q-item__title .marquee {
   min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
 }
 .q-item__by {
   font-size: var(--size-14);
@@ -607,6 +604,10 @@ button {
   min-width: 0;
   overflow: hidden;
   white-space: nowrap;
+}
+.marquee--wrap {
+  white-space: normal;
+  overflow-wrap: anywhere;
 }
 .marquee__inner {
   display: inline-block;
@@ -835,4 +836,63 @@ button {
   margin: 0;
   opacity: 0.7;
   font-size: var(--size-16);
+}
+
+/* Header dùng chung: logo + tên quán, nút Live bên phải */
+.app-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 28px;
+}
+.app-header__brand {
+  display: flex;
+  align-items: center;
+  gap: 23px;
+  color: var(--text-inverse);
+  font-size: var(--size-20);
+  line-height: normal;
+}
+.app-header__brand .vinyl {
+  width: 50px;
+  height: 46px;
+  object-fit: contain;
+}
+.live-btn--header {
+  min-height: 44px;
+  padding: 0;
+  gap: 8px;
+  border: 0;
+  border-radius: 0;
+  font-family: Roboto, system-ui, sans-serif;
+  font-weight: 400;
+  color: var(--text-inverse);
+}
+.live-btn--header svg {
+  color: #f4cf5d;
+}
+
+/* Màn Stage khi chưa có bài nào */
+.empty-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  margin: 0 auto 8px;
+  max-width: 339px;
+}
+.empty-stage__title {
+  margin: 0;
+  font-size: var(--size-32);
+  font-weight: 700;
+  line-height: normal;
+  text-align: center;
+  color: var(--text-inverse);
+}
+.empty-stage__art {
+  display: block;
+  width: 339px;
+  max-width: 100%;
+  height: auto;
 }

@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
-import { MonitorPlay, X } from "@phosphor-icons/react";
+import { Broadcast, MonitorPlay, X } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
 import { loadYouTubeApi, YT_PLAYING, type YTPlayer } from "@/lib/yt";
 import { Vinyl } from "./Vinyl";
@@ -14,7 +14,7 @@ const MAX_DRIFT = 3;
  * Nút icon + màn xem live: phát đúng video đang chạy trên laptop,
  * tắt tiếng (tiếng đã ra loa), tự canh theo giây đang hát của laptop.
  */
-export function LiveButton({ className = "" }: { className?: string }) {
+export function LiveButton({ className = "", header = false }: { className?: string; header?: boolean }) {
   const { state } = useParty();
   const [open, setOpen] = useState(false);
   const live = !!state.nowPlaying;
@@ -23,12 +23,16 @@ export function LiveButton({ className = "" }: { className?: string }) {
     <>
       <button
         type="button"
-        className={`live-btn ${className}`}
+        className={`live-btn ${header ? "live-btn--header" : ""} ${className}`}
         onClick={() => setOpen(true)}
         disabled={!live}
         aria-label="Watch what's playing on the laptop"
       >
-        <MonitorPlay size={24} weight="fill" aria-hidden="true" />
+        {header ? (
+          <Broadcast size={24} aria-hidden="true" />
+        ) : (
+          <MonitorPlay size={24} weight="fill" aria-hidden="true" />
+        )}
         <span>Live</span>
       </button>
       {open && <LiveView onClose={() => setOpen(false)} />}

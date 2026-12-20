@@ -1,5 +1,6 @@
 "use client";
 
+import { Marquee } from "./Marquee";
 import { useRef, useState } from "react";
 import {
   DndContext,
@@ -151,7 +152,7 @@ function Row(props: {
         >
           <span className="q-item__title">
             <span>{index + 1}.</span>
-            <span>{item.title}</span>
+            <Marquee text={item.title} lines={2} />
           </span>
           <span className="q-item__by">By {item.addedBy}</span>
         </button>
