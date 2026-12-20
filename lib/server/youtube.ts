@@ -68,8 +68,8 @@ type YTSearch = {
   error?: { errors?: { reason?: string }[]; message?: string };
 };
 
-async function youtubeSearch(q: string, key: string): Promise<Song[]> {
-  const query = /karaoke/i.test(q) ? q : `${q} karaoke`;
+async function youtubeSearch(q: string, key: string, karaoke: boolean): Promise<Song[]> {
+  const query = karaoke && !/karaoke/i.test(q) ? `${q} karaoke` : q;
   const params = new URLSearchParams({
     part: "snippet",
     type: "video",
@@ -110,7 +110,10 @@ async function youtubeSearch(q: string, key: string): Promise<Song[]> {
 }
 
 /** Tìm bài, có lưu tạm kết quả 6 tiếng để cả nhóm tìm lại cùng bài không tốn thêm lượt */
-export async function searchSongs(raw: string): Promise<{ items: Song[]; source: "link" | "youtube" | "mock" }> {
+export async function searchSongs(
+  raw: string,
+  karaoke = true,
+): Promise<{ items: Song[]; source: "link" | "youtube" | "mock" }> {
   const q = raw.trim().slice(0, 200);
   const id = parseYouTubeId(q);
   if (id) return { items: await lookupLink(id), source: "link" };
@@ -123,11 +126,11 @@ export async function searchSongs(raw: string): Promise<{ items: Song[]; source:
     return { items: MOCK_CATALOG.filter((s) => normalize(s.title).includes(nq)), source: "mock" };
   }
 
-  const cacheKey = `scc:search:v1:${normalize(q)}`;
+  const cacheKey = `scc:search:v2:${karaoke ? "k" : "a"}:${normalize(q)}`;
   const store = getStore();
   const cached = await store.cacheGet<Song[]>(cacheKey).catch(() => null);
   if (cached) return { items: cached, source: "youtube" };
-  const items = await youtubeSearch(q, key);
+  const items = await youtubeSearch(q, key, karaoke);
   await store.cacheSet(cacheKey, items, 6 * 60 * 60).catch(() => undefined);
   return { items, source: "youtube" };
 }

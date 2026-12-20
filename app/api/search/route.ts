@@ -6,9 +6,11 @@ export const dynamic = "force-dynamic";
 
 /** GET /api/search?q=nang tho  hoặc  ?q=https://youtu.be/... */
 export async function GET(req: Request) {
-  const q = new URL(req.url).searchParams.get("q") ?? "";
+  const params = new URL(req.url).searchParams;
+  const q = params.get("q") ?? "";
+  const karaoke = params.get("karaoke") !== "0"; // mặc định luôn tìm bản karaoke
   try {
-    const result = await searchSongs(q);
+    const result = await searchSongs(q, karaoke);
     return NextResponse.json(result, { headers: { "cache-control": "no-store" } });
   } catch (e) {
     if (e instanceof SearchError) return NextResponse.json({ error: e.message }, { status: e.status });

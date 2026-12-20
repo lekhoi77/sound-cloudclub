@@ -911,3 +911,58 @@ button {
   font-size: var(--size-14);
   color: var(--text-muted);
 }
+
+/* Hàng tìm kiếm: ô tìm + công tắc "Karaoke only" (mặc định bật) */
+.search-row {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+}
+.search-row .search {
+  flex: 1;
+  min-width: 0;
+}
+.switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  flex-shrink: 0;
+  min-height: 44px;
+  color: var(--text-brand);
+  font-size: var(--size-16);
+  font-weight: 700;
+  white-space: nowrap;
+}
+.switch__track {
+  position: relative;
+  width: 28px;
+  height: 16px;
+  border: 1px solid var(--border-brand);
+  border-radius: 999px;
+  background: transparent;
+  transition: background 0.15s;
+}
+.switch__knob {
+  position: absolute;
+  top: 2px;
+  left: 2px;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--graphic-brand);
+  transition: transform 0.15s, background 0.15s;
+}
+.switch[aria-checked="true"] .switch__track {
+  background: var(--action-primary);
+}
+.switch[aria-checked="true"] .switch__knob {
+  background: var(--graphic-inverse);
+  transform: translateX(12px);
+}
+.add__import {
+  margin: 0 0 0 -4px;
+  color: var(--text-brand);
+}
+.add__import:disabled {
+  opacity: 0.5;
+}

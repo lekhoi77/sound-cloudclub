@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { CheckCircle, FileText, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
+import { CheckCircle, DownloadSimple, MagnifyingGlass, Plus, X } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
 import type { Song } from "@/lib/types";
 import { Vinyl } from "@/components/Vinyl";
@@ -24,6 +24,7 @@ export default function AddSongPage() {
   const [usingMock, setUsingMock] = useState(false);
   const reqId = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
+  const [karaokeOnly, setKaraokeOnly] = useState(true);
   const [importMsg, setImportMsg] = useState("");
   const [importing, setImporting] = useState(false);
 
@@ -32,7 +33,7 @@ export default function AddSongPage() {
   }, [ready, name, router]);
 
   // Chỉ tìm khi bấm Enter (hoặc dán link) để đỡ tốn lượt gọi YouTube.
-  async function run(q: string) {
+  async function run(q: string, karaoke = karaokeOnly) {
     const text = q.trim();
     if (!text) {
       setResults(null);
@@ -43,7 +44,7 @@ export default function AddSongPage() {
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(text)}`, { cache: "no-store" });
+      const res = await fetch(`/api/search?q=${encodeURIComponent(text)}${karaoke ? "" : "&karaoke=0"}`, { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
       if (id !== reqId.current) return;
       if (!res.ok) {
@@ -113,12 +114,23 @@ export default function AddSongPage() {
           <h1 className="add__title">
             <Vinyl size="sm" />
             Add a song
+            <button
+              type="button"
+              className="icon-btn add__import"
+              disabled={importing}
+              onClick={() => fileRef.current?.click()}
+              aria-label="Import a .txt list of YouTube links (one link per line)"
+              title="Import a .txt list (one YouTube link per line)"
+            >
+              <DownloadSimple size={24} />
+            </button>
           </h1>
           <Link href="/stage" className="icon-btn add__close" aria-label="Close">
             <X size={24} />
           </Link>
         </div>
 
+        <div className="search-row">
         <form
           className="search"
           role="search"
@@ -148,30 +160,35 @@ export default function AddSongPage() {
             autoFocus
           />
         </form>
-
-        <div className="import">
-          <input
-            ref={fileRef}
-            type="file"
-            accept=".txt,text/plain"
-            hidden
-            onChange={(e) => {
-              const f = e.target.files?.[0];
-              e.target.value = "";
-              if (f) void importFile(f);
-            }}
-          />
           <button
             type="button"
-            className="btn btn--text import__btn"
-            disabled={importing}
-            onClick={() => fileRef.current?.click()}
+            role="switch"
+            aria-checked={karaokeOnly}
+            className="switch"
+            onClick={() => {
+              const next = !karaokeOnly;
+              setKaraokeOnly(next);
+              if (query.trim() && results !== null) void run(query, next);
+            }}
           >
-            <FileText size={16} />
-            Import a .txt list
+            <span className="switch__track" aria-hidden="true">
+              <span className="switch__knob" />
+            </span>
+            Karaoke only
           </button>
-          <span className="import__hint">One YouTube link per line</span>
         </div>
+
+        <input
+          ref={fileRef}
+          type="file"
+          accept=".txt,text/plain"
+          hidden
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) void importFile(f);
+          }}
+        />
         {importMsg && (
           <p className="add__status" role="status">
             {importMsg}
