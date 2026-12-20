@@ -157,8 +157,7 @@ button {
 .login {
   min-height: 100svh;
   justify-content: flex-start;
-  /* chừa chỗ dưới thanh trạng thái của iPhone: nằm trong vùng đó chữ sẽ bị làm mờ */
-  padding-top: max(68px, calc(env(safe-area-inset-top) + 20px));
+  padding-top: max(20px, env(safe-area-inset-top));
   padding-bottom: calc(max(env(safe-area-inset-bottom), 0px) + 96px);
   gap: clamp(14px, 2.6svh, 28px);
 }
@@ -247,7 +246,7 @@ button {
   flex-direction: column;
   justify-content: center;
   gap: 32px;
-  padding: max(68px, calc(env(safe-area-inset-top) + 20px)) 18px 16px;
+  padding: calc(env(safe-area-inset-top) + 40px) 18px 16px;
 }
 .home__meta-row {
   display: flex;
@@ -311,7 +310,7 @@ button {
 
 /* ---------- 3–5. Stage ---------- */
 .stage {
-  padding-top: max(68px, calc(env(safe-area-inset-top) + 20px));
+  padding-top: calc(env(safe-area-inset-top) + 24px);
   padding-bottom: 40px;
 }
 .stage__title {
@@ -539,7 +538,7 @@ button {
 
 /* ---------- 6. Add song ---------- */
 .add {
-  padding: max(68px, calc(env(safe-area-inset-top) + 20px)) 20px 40px;
+  padding: calc(env(safe-area-inset-top) + 20px) 20px 40px;
   gap: 24px;
   max-width: 430px;
 }
@@ -1181,7 +1180,7 @@ button {
 /* Thanh tìm kiếm dính trên cùng khi cuộn danh sách */
 .search-row--sticky {
   position: sticky;
-  top: var(--search-stick, 48px);
+  top: var(--search-stick, 0px);
   z-index: 5;
   margin: -12px -20px;
   padding: 12px 20px;
@@ -1283,11 +1282,11 @@ button {
   }
 }
 
-/* Dải trắng cố định ở mép trên bảng Add song: nằm dưới vùng thanh trạng thái của iPhone,
-   nên chữ cuộn qua đó không lòi ra và thanh tìm kiếm dính ngay dưới nó. */
+/* Dải trắng cố định ở mép trên bảng Add song, chỉ cao bằng vùng tai thỏ/thanh trạng thái
+   khi mở như app (có trình duyệt thì cao 0). Thanh tìm kiếm dính ngay dưới nó. */
 .panel {
-  --panel-cap: max(60px, calc(env(safe-area-inset-top) + 16px));
-  --search-stick: calc(var(--panel-cap) - 12px);
+  --panel-cap: env(safe-area-inset-top, 0px);
+  --search-stick: var(--panel-cap);
 }
 .panel__cap {
   position: sticky;
