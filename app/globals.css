@@ -769,55 +769,35 @@ button {
 .live-btn--home {
   color: var(--text-highlight);
 }
+/* Màn Live: video phủ kín màn hình, chữ và nút X nằm đè lên video */
 .live {
   position: fixed;
   inset: 0;
   z-index: 50;
-  display: flex;
-  flex-direction: column;
-  gap: 12px;
-  padding: 12px 16px 16px;
-  background: var(--background-stage);
+  background: #000;
   color: var(--text-inverse);
   overflow: hidden;
 }
-.live__bar {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  width: 100%;
-  flex-shrink: 0;
-}
-.live__status {
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  font-size: var(--size-16);
-}
-.live__close {
-  margin: 0;
-}
-/* Khung video chiếm hết chỗ còn lại của màn hình, giữ tỉ lệ 16:9 */
 .live__screen {
-  flex: 1;
-  min-height: 0;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-.live__frame {
-  position: relative;
-  aspect-ratio: 16 / 9;
-  width: 100%;
-  max-width: calc((100vh - 170px) * 16 / 9);
-  max-height: 100%;
-  background: #000;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
   pointer-events: none;
+}
+/* Phóng khung 16:9 cho đến khi phủ kín màn, phần thừa bị cắt ở hai bên hoặc trên dưới */
+.live__frame {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  width: max(100vw, calc(100dvh * 16 / 9));
+  height: max(100dvh, calc(100vw * 9 / 16));
 }
 .live__frame iframe,
 .live__frame > div:first-child {
   width: 100%;
   height: 100%;
+  border: 0;
 }
 .live__msg {
   position: absolute;
@@ -829,18 +809,53 @@ button {
   text-align: center;
   background: #000;
 }
-.live__info {
-  width: 100%;
+.live__bar {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 12px 16px 32px;
+  background: linear-gradient(to bottom, rgb(0 0 0 / 0.65), transparent);
+}
+.live__status {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  font-size: var(--size-16);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+.live__close {
+  margin: 0;
   flex-shrink: 0;
 }
-/* Điện thoại dựng đứng: video nằm ngay dưới thanh đầu, không căn giữa màn */
-@media (orientation: portrait) {
-  .live__screen {
-    flex: 0 0 auto;
-  }
-  .live {
-    justify-content: flex-start;
-  }
+.live__info {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 2;
+  padding: 40px 16px 16px;
+  background: linear-gradient(to top, rgb(0 0 0 / 0.75), transparent);
+  text-shadow: 0 1px 3px rgb(0 0 0 / 0.6);
+}
+.live__info h2 {
+  margin: 0 0 6px;
+  font-size: var(--size-20);
+  line-height: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+}
+.live__info p {
+  margin: 0;
+  opacity: 0.8;
+  font-size: var(--size-14);
 }
 .live__info h2 {
   margin: 0 0 6px;
@@ -984,4 +999,24 @@ button {
 }
 .add__import:disabled {
   opacity: 0.5;
+}
+/* Điện thoại dựng đứng: không cắt hai bên, để video vừa bề ngang màn hình */
+@media (orientation: portrait) {
+  .live__frame {
+    width: 100vw;
+    height: calc(100vw * 9 / 16);
+  }
+}
+.live__tap {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  pointer-events: auto;
+  background: rgb(0 0 0 / 0.55);
+  color: var(--text-inverse);
+  font-size: var(--size-20);
+  font-weight: 700;
 }

@@ -4,7 +4,16 @@ import { useEffect, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Broadcast, MonitorPlay, X } from "@phosphor-icons/react";
 import { useParty } from "@/lib/store";
-import { loadYouTubeApi, YT_PAUSED, YT_PLAYING, type YTPlayer } from "@/lib/yt";
+import {
+  loadYouTubeApi,
+  YT_BUFFERING,
+  YT_CUED,
+  YT_ENDED,
+  YT_PAUSED,
+  YT_PLAYING,
+  YT_UNSTARTED,
+  type YTPlayer,
+} from "@/lib/yt";
 import { Vinyl } from "./Vinyl";
 
 /**
@@ -51,7 +60,9 @@ function LiveView({ onClose }: { onClose: () => void }) {
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const [failed, setFailed] = useState(false);
+  const [needsTap, setNeedsTap] = useState(false);
   const [mounted, setMounted] = useState(false);
+  const tries = useRef(0); // số lần đã giục trình phát chạy lại cho bài này
 
   useEffect(() => setMounted(true), []);
 
@@ -79,15 +90,38 @@ function LiveView({ onClose }: { onClose: () => void }) {
     }
     if (loadedRef.current !== s.nowPlaying.id) {
       loadedRef.current = s.nowPlaying.id;
+      tries.current = 0;
       setFailed(false);
+      setNeedsTap(false);
       p.loadVideoById({ videoId: s.nowPlaying.videoId, startSeconds: Math.max(0, Math.floor(e)) });
       p.mute();
       return;
     }
     // Cùng bài: để video chạy tự nhiên. Chỉ nghe lệnh Pause / Play của cả nhóm.
     const ps = p.getPlayerState();
-    if (s.paused && ps === YT_PLAYING) p.pauseVideo();
-    if (!s.paused && ps === YT_PAUSED) p.playVideo();
+    if (s.paused) {
+      if (ps === YT_PLAYING || ps === YT_BUFFERING) p.pauseVideo();
+      return;
+    }
+    resume(ps);
+  }
+
+  /**
+   * Trình phát có thể tự đứng lại: trình duyệt chặn tự phát, tải xong nhưng chưa chạy,
+   * hoặc tab bị tạm nghỉ. Giục nó chạy lại vài lần, vẫn không được thì hiện nút để người dùng bấm.
+   */
+  function resume(ps: number) {
+    const p = playerRef.current;
+    if (!p || !readyRef.current) return;
+    if (ps === YT_PLAYING || ps === YT_BUFFERING || ps === YT_ENDED) return;
+    if (ps !== YT_PAUSED && ps !== YT_CUED && ps !== YT_UNSTARTED) return;
+    if (tries.current >= 4) {
+      setNeedsTap(true);
+      return;
+    }
+    tries.current++;
+    p.mute();
+    p.playVideo();
   }
 
   useEffect(() => {
@@ -105,12 +139,27 @@ function LiveView({ onClose }: { onClose: () => void }) {
             playerRef.current?.mute();
             sync();
           },
+          onStateChange: (e) => {
+            if (e.data === YT_PLAYING) {
+              tries.current = 0;
+              setNeedsTap(false);
+              return;
+            }
+            if (!latest.current.state.paused) resume(e.data);
+          },
           onError: () => setFailed(true),
         },
       });
     });
+    // Canh chừng: cứ 4 giây, nếu cả nhóm đang phát mà video đứng thì giục chạy lại
+    const watchdog = setInterval(() => {
+      const p = playerRef.current;
+      if (!p || !readyRef.current || latest.current.state.paused) return;
+      resume(p.getPlayerState());
+    }, 4000);
     return () => {
       cancelled = true;
+      clearInterval(watchdog);
       playerRef.current?.destroy();
       playerRef.current = null;
       readyRef.current = false;
@@ -142,6 +191,21 @@ function LiveView({ onClose }: { onClose: () => void }) {
       <div className="live__screen">
         <div className="live__frame">
           <div ref={hostRef} />
+          {!failed && song && needsTap && (
+            <button
+              type="button"
+              className="live__tap"
+              onClick={() => {
+                tries.current = 0;
+                setNeedsTap(false);
+                const p = playerRef.current;
+                p?.mute();
+                p?.playVideo();
+              }}
+            >
+              Tap to play
+            </button>
+          )}
           {(!song || failed) && (
             <div className="live__msg">
               {song ? "This video can't be shown here." : "Add a song to start the party."}

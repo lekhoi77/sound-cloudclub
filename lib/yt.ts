@@ -36,9 +36,12 @@ declare global {
   }
 }
 
+export const YT_UNSTARTED = -1;
 export const YT_ENDED = 0;
 export const YT_PLAYING = 1;
 export const YT_PAUSED = 2;
+export const YT_BUFFERING = 3;
+export const YT_CUED = 5;
 
 export function loadYouTubeApi(): Promise<YTNamespace> {
   return new Promise((resolve) => {
