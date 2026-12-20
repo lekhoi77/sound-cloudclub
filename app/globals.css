@@ -1268,3 +1268,10 @@ button {
   line-height: 1.15;
   text-align: left;
 }
+
+/* Nút QR Party chỉ dành cho laptop/màn lớn; điện thoại không cần */
+@media (max-width: 767px) {
+  .home__qr {
+    display: none;
+  }
+}

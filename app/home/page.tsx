@@ -32,8 +32,6 @@ export default function HomePage() {
     if (ready && !name) router.replace("/");
   }, [ready, name, router]);
 
-  const upNext = state.queue.slice(0, 2);
-
   // Chưa biết đã có tên hay chưa: để trống, tránh nháy trang Home rồi mới về Login
   if (!ready || !name) return <main className="page page--stage" />;
 
@@ -65,7 +63,7 @@ export default function HomePage() {
             <Link href="/stage" className="btn btn--light">
               Join the party!
             </Link>
-            <Link href="/tv" className="btn btn--ghost-inverse btn--wide">
+            <Link href="/tv" className="btn btn--ghost-inverse btn--wide home__qr">
               QR Party
               <QrCode size={20} aria-hidden="true" />
             </Link>
@@ -73,11 +71,6 @@ export default function HomePage() {
               <div className="home__now">
                 <div className="home__now-label">Current playing</div>
                 <div className="home__now-song">{state.nowPlaying.title}</div>
-                {upNext.map((s) => (
-                  <div key={s.id} className="home__now-next">
-                    {s.title}
-                  </div>
-                ))}
               </div>
             )}
           </div>
