@@ -3,13 +3,13 @@
 import { useEffect, useState } from "react";
 
 /**
- * Tên nơi đang đứng, chỉ gồm 2 địa danh: phường/thành phố và tỉnh (ví dụ "Bao Loc, Lam Dong").
+ * Tên nơi đang đứng, chỉ gồm tỉnh/thành phố (ví dụ "Lam Dong").
  * Lấy từ GPS của trình duyệt (hỏi quyền một lần), đổi toạ độ thành tên qua BigDataCloud.
  * Chỉ lưu tên trên máy, không lưu toạ độ, không gửi lên server của app.
  * Không cho phép vị trí hoặc lỗi mạng thì trả về chuỗi rỗng để ẩn dòng này.
  */
 
-const PLACE_KEY = "scc.place";
+const PLACE_KEY = "scc.place.v2";
 const PLACE_TTL = 6 * 60 * 60 * 1000;
 
 function plain(text: string) {
@@ -51,9 +51,8 @@ export function useLocationName() {
           const res = await fetch(url);
           if (!res.ok) return;
           const data = (await res.json()) as Reverse;
-          const area = plain(data.city || data.locality || "");
-          const province = plain(data.principalSubdivision || "");
-          const name = [area, province].filter(Boolean).join(", ");
+          // Chỉ lấy tỉnh/thành phố lớn (nếu không có thì lấy thành phố)
+          const name = plain(data.principalSubdivision || data.city || data.locality || "");
           if (!name || cancelled) return;
           setPlace(name);
           try {

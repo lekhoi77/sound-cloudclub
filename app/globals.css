@@ -239,6 +239,8 @@ button {
   display: flex;
   flex-direction: column;
   align-items: flex-end;
+  margin-left: auto;
+  text-align: right;
   gap: 12px;
   color: var(--text-inverse);
   font-size: var(--size-20);
@@ -246,6 +248,7 @@ button {
 .home__meta span {
   display: inline-flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 8px;
 }
 .home__title {
