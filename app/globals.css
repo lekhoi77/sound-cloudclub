@@ -163,7 +163,7 @@ button {
   margin: 0;
   font-family: var(--family-hand);
   font-weight: 400;
-  font-size: 16px;
+  font-size: 14px; /* 16 - 2 */
   line-height: 1.2;
   letter-spacing: 0.002em;
   color: var(--text-helper);
@@ -600,6 +600,7 @@ button {
 
 /* Chữ chạy cho tên bài dài */
 .marquee {
+  display: block;
   flex: 1;
   min-width: 0;
   overflow: hidden;

@@ -48,10 +48,10 @@ export function LiveButton({ className = "", header = false }: { className?: str
 }
 
 function LiveView({ onClose }: { onClose: () => void }) {
-  const { state, elapsed, screenOffline } = useParty();
+  const { state, elapsed } = useParty();
   const song = state.nowPlaying;
-  const [sound, setSound] = useState(false);
-  const soundRef = useRef(false);
+  const [sound, setSound] = useState(true); // mở Live là tự bật tiếng
+  const soundRef = useRef(true);
   soundRef.current = sound;
 
   const hostRef = useRef<HTMLDivElement>(null);
@@ -135,7 +135,7 @@ function LiveView({ onClose }: { onClose: () => void }) {
       playerRef.current = new YT.Player(hostRef.current, {
         width: "100%",
         height: "100%",
-        playerVars: { autoplay: 1, mute: 1, controls: 0, rel: 0, playsinline: 1, modestbranding: 1, disablekb: 1 },
+        playerVars: { autoplay: 1, mute: 0, controls: 0, rel: 0, playsinline: 1, modestbranding: 1, disablekb: 1 },
         events: {
           onReady: () => {
             readyRef.current = true;
@@ -228,7 +228,10 @@ function LiveView({ onClose }: { onClose: () => void }) {
                 tries.current = 0;
                 setNeedsTap(false);
                 const p = playerRef.current;
-                if (!soundRef.current) p?.mute();
+                if (soundRef.current) {
+                  p?.unMute();
+                  p?.setVolume(100);
+                } else p?.mute();
                 p?.playVideo();
               }}
             >
@@ -246,14 +249,6 @@ function LiveView({ onClose }: { onClose: () => void }) {
       {song && (
         <div className="live__info">
           <h2>{song.title}</h2>
-          <p>
-            By <b>{song.addedBy}</b> ·{" "}
-            {sound
-              ? "Sound on. If the player page is also open, turn this off to avoid an echo."
-              : screenOffline
-                ? "No screen is playing, so there is no sound yet. Tap Sound off to hear it here."
-                : "Muted, the sound plays on the laptop speakers"}
-          </p>
         </div>
       )}
     </div>,
