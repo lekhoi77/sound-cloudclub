@@ -4,6 +4,11 @@
   box-sizing: border-box;
 }
 
+html {
+  /* iPhone tự phóng chữ trong các khối rộng (như chữ chạy ngang): tắt để mọi chữ đúng cỡ */
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+}
 html,
 body {
   margin: 0;
