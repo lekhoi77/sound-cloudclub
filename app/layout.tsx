@@ -15,6 +15,7 @@ import { ThemeColor } from "@/components/ThemeColor";
 export const metadata: Metadata = {
   title: "Sound & Cloud club",
   description: "Pick songs from your phone, sing together.",
+  appleWebApp: { capable: true, title: "Sound&Cloud", statusBarStyle: "black-translucent" },
   icons: { icon: [{ url: "/icon.svg", type: "image/svg+xml" }], shortcut: "/icon.svg" },
 };
 
