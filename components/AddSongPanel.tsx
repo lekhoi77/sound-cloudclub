@@ -184,7 +184,7 @@ export function AddSongPanel({ onClose, active = true }: { onClose: () => void; 
             <span className="switch__track" aria-hidden="true">
               <span className="switch__knob" />
             </span>
-            Karaoke only
+            <span className="switch__label">Karaoke only</span>
           </button>
         </div>
 

@@ -1241,3 +1241,13 @@ button {
     transition: none;
   }
 }
+
+/* "Karaoke only" xuống 2 hàng để nhường chỗ cho ô tìm kiếm */
+.switch {
+  white-space: normal;
+}
+.switch__label {
+  width: 7.5ch;
+  line-height: 1.15;
+  text-align: left;
+}
