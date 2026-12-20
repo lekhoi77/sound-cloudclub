@@ -597,8 +597,32 @@ button {
   align-items: baseline;
   gap: 8px;
   width: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
   font-size: var(--size-16);
+  text-align: left;
   color: var(--text-brand);
+  cursor: pointer;
+}
+.result__text {
+  flex: 1;
+  min-width: 0;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.result__open {
+  padding: 0;
+  border: 0;
+  background: none;
+  flex-shrink: 0;
+  cursor: pointer;
+  line-height: 0;
 }
 .result__btn {
   padding: 6px 8px;
@@ -1086,4 +1110,62 @@ button {
 .live__sound[aria-pressed="true"] {
   background: var(--text-inverse);
   color: var(--background-stage);
+}
+
+/* Thanh tìm kiếm dính trên cùng khi cuộn danh sách */
+.search-row--sticky {
+  position: sticky;
+  top: 0;
+  z-index: 5;
+  margin: -12px -20px;
+  padding: 12px 20px;
+  background: var(--surface-default);
+}
+
+/* Hộp chi tiết bài: thẻ nhỏ giữa màn hình, hiện đủ tên */
+.sheet {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(20, 20, 60, 0.45);
+}
+.sheet__card {
+  position: relative;
+  width: 100%;
+  max-width: 380px;
+  max-height: 100%;
+  overflow-y: auto;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 16px;
+  padding: 16px;
+  background: var(--surface-default);
+  border: 1px solid var(--border-brand);
+}
+.sheet__close {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  z-index: 1;
+  color: var(--text-inverse);
+  background: rgba(20, 20, 60, 0.6);
+}
+.sheet__art {
+  width: 100%;
+  aspect-ratio: 16 / 9;
+  object-fit: cover;
+  background: #f3f3f3;
+}
+.sheet__title {
+  margin: 0;
+  font-size: var(--size-20);
+  font-weight: 700;
+  line-height: 1.3;
+  color: var(--text-brand);
+  overflow-wrap: anywhere;
 }

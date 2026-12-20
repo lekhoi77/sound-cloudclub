@@ -8,7 +8,6 @@ import { CheckCircle, DownloadSimple, MagnifyingGlass, Plus, X } from "@phosphor
 import { useParty } from "@/lib/store";
 import type { Song } from "@/lib/types";
 import { Vinyl } from "@/components/Vinyl";
-import { Marquee } from "@/components/Marquee";
 import { parseImportText } from "@/lib/importList";
 
 const LINK = /(youtu\.be\/|youtube\.com\/)/i;
@@ -27,12 +26,20 @@ export default function AddSongPage() {
   const [karaokeOnly, setKaraokeOnly] = useState(true);
   const [importMsg, setImportMsg] = useState("");
   const [importing, setImporting] = useState(false);
+  const [detail, setDetail] = useState<Song | null>(null);
 
   useEffect(() => {
     if (ready && !name) router.replace("/");
   }, [ready, name, router]);
 
   // Chỉ tìm khi bấm Enter (hoặc dán link) để đỡ tốn lượt gọi YouTube.
+  useEffect(() => {
+    if (!detail) return;
+    const onKey = (e: KeyboardEvent) => e.key === "Escape" && setDetail(null);
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [detail]);
+
   async function run(q: string, karaoke = karaokeOnly) {
     const text = q.trim();
     if (!text) {
@@ -130,7 +137,7 @@ export default function AddSongPage() {
           </Link>
         </div>
 
-        <div className="search-row">
+        <div className="search-row search-row--sticky">
         <form
           className="search"
           role="search"
@@ -217,16 +224,23 @@ export default function AddSongPage() {
               const added = isQueued(song.videoId);
               return (
                 <li key={song.videoId} className="result">
-                  {song.thumbnail ? (
-                    <img className="result__art" src={song.thumbnail} alt="" width={101} height={75} />
-                  ) : (
-                    <span className="result__art" aria-hidden="true" />
-                  )}
+                  <button
+                    type="button"
+                    className="result__open"
+                    onClick={() => setDetail(song)}
+                    aria-label={`Show details: ${song.title}`}
+                  >
+                    {song.thumbnail ? (
+                      <img className="result__art" src={song.thumbnail} alt="" width={101} height={75} />
+                    ) : (
+                      <span className="result__art" aria-hidden="true" />
+                    )}
+                  </button>
                   <div className="result__details">
-                    <div className="result__title">
+                    <button type="button" className="result__title" onClick={() => setDetail(song)}>
                       <span>{i + 1}.</span>
-                      <Marquee text={song.title} />
-                    </div>
+                      <span className="result__text">{song.title}</span>
+                    </button>
                     {added ? (
                       <span className="btn result__btn result__btn--added" role="status">
                         <CheckCircle size={16} />
@@ -248,6 +262,43 @@ export default function AddSongPage() {
             })}
         </ol>
       </div>
+
+      {detail && (
+        <div className="sheet" role="presentation" onClick={() => setDetail(null)}>
+          <div
+            className="sheet__card"
+            role="dialog"
+            aria-modal="true"
+            aria-label={detail.title}
+            onClick={(e) => e.stopPropagation()}
+          >
+            <button type="button" className="icon-btn sheet__close" aria-label="Close" onClick={() => setDetail(null)}>
+              <X size={24} />
+            </button>
+            {detail.thumbnail ? (
+              <img className="sheet__art" src={detail.thumbnail} alt="" />
+            ) : (
+              <span className="sheet__art" aria-hidden="true" />
+            )}
+            <p className="sheet__title">{detail.title}</p>
+            {isQueued(detail.videoId) ? (
+              <span className="btn result__btn result__btn--added sheet__btn" role="status">
+                <CheckCircle size={16} />
+                Added to queue
+              </span>
+            ) : (
+              <button
+                type="button"
+                className="btn btn--outline result__btn sheet__btn"
+                onClick={() => void addSong(detail)}
+              >
+                <Plus size={16} />
+                Add to queue
+              </button>
+            )}
+          </div>
+        </div>
+      )}
     </main>
   );
 }
