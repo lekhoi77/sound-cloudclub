@@ -164,21 +164,27 @@ button {
   flex: 0 1 auto;
   min-height: 0;
 }
-.login__hello {
-  display: flex;
-  align-items: center;
-  gap: 16px;
+.login__credit {
+  margin: 0;
+  text-align: right;
+  font-family: "Inter", system-ui, sans-serif;
+  font-weight: 400;
+  font-size: 14px;
+  color: var(--text-helper);
 }
-.login__hello .vinyl {
-  width: clamp(56px, 11svh, 96px);
-  height: auto;
+.login__credit a {
+  color: var(--text-brand);
+  font-style: italic;
+  font-weight: 700;
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 .login__title {
-  flex: 1;
   margin: 0;
-  font-size: clamp(34px, 6svh, var(--size-48));
+  white-space: nowrap;
+  font-size: clamp(26px, 8.9vw, 38px);
   font-weight: 700;
-  line-height: 1.05;
+  line-height: 1.1;
   color: var(--text-brand);
 }
 .login__form {
@@ -287,10 +293,7 @@ button {
 .home__now-next {
   font-size: var(--size-14);
   line-height: 1.009;
-  background: linear-gradient(to bottom, #fffdfd 27%, #4a50b3 60%);
-  -webkit-background-clip: text;
-  background-clip: text;
-  color: transparent;
+  color: rgba(255, 253, 253, 0.45); /* mọi bài sau bài đang phát đều mờ như nhau */
 }
 .home__crowd {
   display: block;

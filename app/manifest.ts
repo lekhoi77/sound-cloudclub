@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
     name: "Sound & Cloud club",
     short_name: "Sound&Cloud",
     description: "Pick songs from your phone, sing together.",
-    start_url: "/home",
+    start_url: "/",
     display: "standalone",
     orientation: "portrait",
     background_color: "#272c94",

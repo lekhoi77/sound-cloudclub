@@ -34,6 +34,8 @@ export default function StagePage() {
     };
   }, [addOpen]);
 
+  if (!ready || !name) return <main className="page page--stage" />;
+
   return (
     <main className="page page--stage">
       <div className={`column stage${full ? " stage--full" : ""}`}>

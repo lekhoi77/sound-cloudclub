@@ -34,6 +34,9 @@ export default function HomePage() {
 
   const upNext = state.queue.slice(0, 2);
 
+  // Chưa biết đã có tên hay chưa: để trống, tránh nháy trang Home rồi mới về Login
+  if (!ready || !name) return <main className="page page--stage" />;
+
   return (
     <main className="page page--stage">
       <div className="column home">

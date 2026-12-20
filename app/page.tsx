@@ -4,7 +4,6 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useParty } from "@/lib/store";
-import { Vinyl } from "@/components/Vinyl";
 
 /** Màn 1: Login, hỏi tên một lần */
 export default function LoginPage() {
@@ -29,9 +28,18 @@ export default function LoginPage() {
     router.push("/home");
   }
 
+  // Chờ đọc tên trên máy; đã có tên thì đang chuyển sang Home nên không vẽ Login (khỏi nháy)
+  if (!ready || name) return <main className="page page--light" />;
+
   return (
     <main className="page page--light">
       <div className="column login">
+        <p className="login__credit">
+          A product of{" "}
+          <a href="https://www.linkedin.com/in/vxlkhoi/" target="_blank" rel="noopener noreferrer">
+            lefactuer
+          </a>
+        </p>
         <img
           className="login__art"
           src="/illustrations/login.svg"
@@ -39,14 +47,7 @@ export default function LoginPage() {
           width={393}
           height={229}
         />
-        <div className="login__hello">
-          <h1 className="login__title">
-            Hello,
-            <br />
-            mah friend
-          </h1>
-          <Vinyl />
-        </div>
+        <h1 className="login__title">Hello, mah friend</h1>
         <form className="login__form" onSubmit={submit} noValidate>
           <div>
             <label htmlFor="name" className="login__label">
