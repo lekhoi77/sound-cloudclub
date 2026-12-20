@@ -775,19 +775,18 @@ button {
   z-index: 50;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  padding: 16px 18px 24px;
+  gap: 12px;
+  padding: 12px 16px 16px;
   background: var(--background-stage);
   color: var(--text-inverse);
-  overflow-y: auto;
+  overflow: hidden;
 }
 .live__bar {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  max-width: 720px;
   width: 100%;
-  margin: 0 auto;
+  flex-shrink: 0;
 }
 .live__status {
   display: flex;
@@ -798,17 +797,25 @@ button {
 .live__close {
   margin: 0;
 }
+/* Khung video chiếm hết chỗ còn lại của màn hình, giữ tỉ lệ 16:9 */
 .live__screen {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.live__frame {
   position: relative;
-  width: 100%;
-  max-width: 720px;
-  margin: 0 auto;
   aspect-ratio: 16 / 9;
+  width: 100%;
+  max-width: calc((100vh - 170px) * 16 / 9);
+  max-height: 100%;
   background: #000;
   pointer-events: none;
 }
-.live__screen iframe,
-.live__screen > div:first-child {
+.live__frame iframe,
+.live__frame > div:first-child {
   width: 100%;
   height: 100%;
 }
@@ -823,19 +830,31 @@ button {
   background: #000;
 }
 .live__info {
-  max-width: 720px;
   width: 100%;
-  margin: 0 auto;
+  flex-shrink: 0;
+}
+/* Điện thoại dựng đứng: video nằm ngay dưới thanh đầu, không căn giữa màn */
+@media (orientation: portrait) {
+  .live__screen {
+    flex: 0 0 auto;
+  }
+  .live {
+    justify-content: flex-start;
+  }
 }
 .live__info h2 {
-  margin: 0 0 8px;
-  font-size: var(--size-24);
+  margin: 0 0 6px;
+  font-size: var(--size-20);
   line-height: normal;
+  overflow: hidden;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
 }
 .live__info p {
   margin: 0;
   opacity: 0.7;
-  font-size: var(--size-16);
+  font-size: var(--size-14);
 }
 
 /* Header dùng chung: logo + tên quán, nút Live bên phải */

@@ -140,12 +140,14 @@ function LiveView({ onClose }: { onClose: () => void }) {
       </div>
 
       <div className="live__screen">
-        <div ref={hostRef} />
-        {(!song || failed) && (
-          <div className="live__msg">
-            {song ? "This video can't be shown here." : "Add a song to start the party."}
-          </div>
-        )}
+        <div className="live__frame">
+          <div ref={hostRef} />
+          {(!song || failed) && (
+            <div className="live__msg">
+              {song ? "This video can't be shown here." : "Add a song to start the party."}
+            </div>
+          )}
+        </div>
       </div>
 
       {song && (
