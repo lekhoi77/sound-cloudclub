@@ -22,7 +22,6 @@ export function AddSongPanel({ onClose, active = true }: { onClose: () => void; 
   const [usingMock, setUsingMock] = useState(false);
   const reqId = useRef(0);
   const fileRef = useRef<HTMLInputElement>(null);
-  const [karaokeOnly, setKaraokeOnly] = useState(true);
   const [importMsg, setImportMsg] = useState("");
   const [importing, setImporting] = useState(false);
   const [detail, setDetail] = useState<Song | null>(null);
@@ -42,7 +41,7 @@ export function AddSongPanel({ onClose, active = true }: { onClose: () => void; 
     return () => window.removeEventListener("keydown", onKey);
   }, [detail]);
 
-  async function run(q: string, karaoke = karaokeOnly) {
+  async function run(q: string) {
     const text = q.trim();
     if (!text) {
       setResults(null);
@@ -53,7 +52,7 @@ export function AddSongPanel({ onClose, active = true }: { onClose: () => void; 
     setLoading(true);
     setError("");
     try {
-      const res = await fetch(`/api/search?q=${encodeURIComponent(text)}${karaoke ? "" : "&karaoke=0"}`, { cache: "no-store" });
+      const res = await fetch(`/api/search?q=${encodeURIComponent(text)}`, { cache: "no-store" });
       const data = await res.json().catch(() => ({}));
       if (id !== reqId.current) return;
       if (!res.ok) {
@@ -170,22 +169,6 @@ export function AddSongPanel({ onClose, active = true }: { onClose: () => void; 
             ref={inputRef}
           />
         </form>
-          <button
-            type="button"
-            role="switch"
-            aria-checked={karaokeOnly}
-            className="switch"
-            onClick={() => {
-              const next = !karaokeOnly;
-              setKaraokeOnly(next);
-              if (query.trim() && results !== null) void run(query, next);
-            }}
-          >
-            <span className="switch__track" aria-hidden="true">
-              <span className="switch__knob" />
-            </span>
-            <span className="switch__label">Karaoke only</span>
-          </button>
         </div>
 
         <input

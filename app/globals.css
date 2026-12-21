@@ -32,8 +32,8 @@ body:has(.page--light) {
 }
 
 body {
-  font-family: var(--family-mono);
-  font-weight: 700;
+  font-family: var(--family-body);
+  font-weight: 500;
   color: var(--text-system);
   background: var(--background-stage);
   -webkit-font-smoothing: antialiased;
@@ -174,7 +174,7 @@ button {
 .login__credit {
   margin: 0;
   text-align: right;
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: var(--family-body);
   font-weight: 400;
   font-size: 14px;
   color: var(--text-helper);
@@ -206,7 +206,7 @@ button {
 }
 .login__help {
   margin: 0;
-  font-family: "Inter", system-ui, sans-serif;
+  font-family: var(--family-body);
   font-weight: 400;
   font-size: 14px; /* 16 - 2 */
   line-height: 1.2;
@@ -1427,4 +1427,20 @@ button {
   margin: 0;
   font-size: var(--size-14);
   color: var(--text-inverse);
+}
+
+/* Chữ tiêu đề cỡ lớn (display) giữ font mono; mọi chữ còn lại dùng Inter cho dễ đọc */
+.login__title,
+.home__title,
+.stage__title,
+.queue-head__title,
+.add__title,
+.tv__brand,
+.tv__title,
+.tv__url,
+.empty-stage__title,
+.score-overlay__score,
+.score-overlay__praise {
+  font-family: var(--family-mono);
+  font-weight: 700;
 }

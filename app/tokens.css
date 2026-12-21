@@ -59,6 +59,7 @@
 
   /* Mobile / Typography */
   --family-mono: "Anonymous Pro", "IBM Plex Mono", ui-monospace, monospace;
+  --family-body: "Inter", system-ui, -apple-system, "Segoe UI", sans-serif;
   --family-hand: "Poor Story", "Anonymous Pro", cursive;
   --size-14: 14px; /* 14 - 2 = 12, nhưng nhỏ nhất luôn là 14px */
   --size-16: 14px; /* 16 - 2 */
