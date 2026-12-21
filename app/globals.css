@@ -1297,3 +1297,123 @@ button {
   background: var(--surface-default);
   pointer-events: none;
 }
+
+/* Chấm điểm bằng mic (màn laptop) */
+.mic {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 8px;
+}
+.mic__btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 14px;
+  border: 1px solid var(--border-inverse);
+  background: transparent;
+  color: var(--text-inverse);
+  font: inherit;
+  font-size: var(--size-16);
+  cursor: pointer;
+}
+.mic__btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+.mic__meter {
+  position: relative;
+  width: 140px;
+  height: 10px;
+  background: rgba(255, 255, 255, 0.22);
+  overflow: hidden;
+}
+.mic__bar {
+  position: absolute;
+  inset: 0;
+  background: #bfc3ff;
+  transform-origin: left center;
+  transition: transform 0.08s linear;
+}
+.mic__meter--voice .mic__bar {
+  background: #5be37d;
+}
+.mic__select {
+  max-width: 220px;
+  padding: 6px 8px;
+  border: 1px solid var(--border-inverse);
+  background: var(--surface-brand, #272c94);
+  color: var(--text-inverse);
+  font: inherit;
+  font-size: var(--size-14);
+}
+.mic__error {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--size-14);
+  color: #ffd0d0;
+}
+.tv__mic {
+  position: fixed;
+  left: 16px;
+  bottom: 16px;
+  z-index: 20;
+  padding: 8px 12px;
+  background: rgba(39, 44, 148, 0.82);
+}
+.tv__mic .mic {
+  margin: 0;
+}
+.mic--compact .mic__btn {
+  padding: 4px 10px;
+  font-size: var(--size-14);
+}
+.mic--compact .mic__meter {
+  width: 96px;
+}
+
+/* Điểm to giữa màn laptop khi hết bài */
+.score-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  background: rgba(20, 22, 90, 0.72);
+}
+.score-overlay__card {
+  width: min(560px, 100%);
+  padding: 40px 32px;
+  background: var(--surface-default);
+  text-align: center;
+  color: var(--text-brand);
+}
+.score-overlay__who {
+  margin: 0;
+  font-size: var(--size-20);
+}
+.score-overlay__title {
+  margin: 8px 0 0;
+  font-size: var(--size-16);
+  color: var(--text-helper);
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.score-overlay__score {
+  margin: 16px 0 0;
+  font-size: clamp(96px, 18vw, 180px);
+  font-weight: 700;
+  line-height: 1;
+}
+.score-overlay__praise {
+  margin: 16px 0 0;
+  font-size: var(--size-32);
+  font-weight: 700;
+}

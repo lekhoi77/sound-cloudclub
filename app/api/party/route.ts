@@ -5,7 +5,7 @@ import type { PartyAction } from "@/lib/types";
 
 export const dynamic = "force-dynamic";
 
-const ACTIONS = new Set(["add", "remove", "jump", "move", "skip", "pause", "progress", "ended"]);
+const ACTIONS = new Set(["add", "remove", "jump", "move", "skip", "pause", "progress", "ended", "score"]);
 
 function fail(error: unknown, fallbackStatus = 500) {
   if (error instanceof ConfigError) return NextResponse.json({ error: error.message }, { status: 503 });

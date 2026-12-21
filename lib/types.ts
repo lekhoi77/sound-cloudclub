@@ -23,12 +23,24 @@ export type Position = {
   at: number;
 };
 
+/** Điểm hát của một bài (do màn laptop chấm bằng mic) */
+export type ScoreEntry = {
+  itemId: string;
+  title: string;
+  /** Người thêm bài, coi như người hát */
+  by: string;
+  score: number;
+  at: number;
+};
+
 export type PartyState = {
   version: number;
   nowPlaying: QueueItem | null;
   queue: QueueItem[];
   paused: boolean;
   position: Position;
+  /** Điểm các bài gần đây, mới nhất ở đầu (tối đa 30) */
+  scores: ScoreEntry[];
   updatedAt: number;
 };
 
@@ -40,6 +52,7 @@ export type PartyAction =
   | { type: "skip"; fromId: string }
   | { type: "pause"; paused: boolean }
   | { type: "progress"; itemId: string; elapsed: number; duration: number }
-  | { type: "ended"; itemId: string };
+  | { type: "ended"; itemId: string }
+  | { type: "score"; itemId: string; title: string; by: string; score: number };
 
 export type ActionResult = { ok: true; state: PartyState } | { ok: false; error: string; state: PartyState };

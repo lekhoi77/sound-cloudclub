@@ -12,6 +12,7 @@ export function emptyState(): PartyState {
     queue: [],
     paused: false,
     position: { itemId: null, elapsed: 0, duration: 0, at: 0 },
+    scores: [],
     updatedAt: 0,
   };
 }
@@ -124,6 +125,21 @@ export function applyAction(state: PartyState, action: PartyAction, now: number)
       const elapsed = Math.max(0, Number(action.elapsed) || 0);
       const duration = Math.max(0, Number(action.duration) || 0);
       return { ...state, position: { itemId: action.itemId, elapsed, duration, at: now } };
+    }
+    case "score": {
+      const itemId = clean(action.itemId, 80);
+      const score = Math.round(Number(action.score));
+      if (!itemId || !Number.isFinite(score) || score < 0 || score > 100) throw new PartyError("Bad score.");
+      const scores = state.scores ?? []; // dữ liệu cũ trong Redis chưa có trường này
+      if (scores.some((s) => s.itemId === itemId)) return state; // mỗi bài chỉ chấm một lần
+      const entry = {
+        itemId,
+        title: clean(action.title, 150) || "YouTube video",
+        by: clean(action.by, 24) || "Guest",
+        score,
+        at: now,
+      };
+      return { ...state, scores: [entry, ...scores].slice(0, 30) };
     }
     default:
       throw new PartyError("Unknown action.");

@@ -117,6 +117,21 @@ export function PartyProvider({ children }: { children: React.ReactNode }) {
     };
   }, [accept]);
 
+  // Có điểm mới do laptop chấm: báo cho mọi điện thoại
+  const lastScoreId = useRef<string | null | undefined>(undefined);
+  useEffect(() => {
+    if (!loaded) return;
+    const top = state.scores?.[0];
+    if (lastScoreId.current === undefined) {
+      lastScoreId.current = top?.itemId ?? null; // điểm có sẵn lúc mở trang thì không báo
+      return;
+    }
+    if (top && top.itemId !== lastScoreId.current) {
+      lastScoreId.current = top.itemId;
+      setNotice(top.by === name ? `You scored ${top.score}!` : `${top.by} scored ${top.score}!`, "info");
+    }
+  }, [loaded, state.scores, name, setNotice]);
+
   // Thông báo tự ẩn sau 3 giây
   useEffect(() => {
     if (!toast) return;

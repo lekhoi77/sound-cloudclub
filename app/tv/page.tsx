@@ -8,6 +8,9 @@ import QRCode from "qrcode";
 import { useParty } from "@/lib/store";
 import { Vinyl } from "@/components/Vinyl";
 import { loadYouTubeApi, YT_ENDED, YT_PAUSED, YT_PLAYING, type YTPlayer } from "@/lib/yt";
+import { useMicScore } from "@/lib/useMicScore";
+import { MicControl } from "@/components/MicControl";
+import { ScoreOverlay } from "@/components/ScoreOverlay";
 
 /**
  * Màn laptop: mở trang này trên laptop nối loa.
@@ -29,6 +32,23 @@ export default function TvPage() {
   const loadedIdRef = useRef<string | null>(null);
   const stateRef = useRef(state);
   stateRef.current = state;
+
+  // Chấm điểm bằng mic gắn vào laptop
+  const mic = useMicScore();
+  const micRef = useRef(mic);
+  micRef.current = mic;
+  const metaRef = useRef<{ id: string; title: string; by: string } | null>(null);
+
+  /** Hết bài (hoặc bị bỏ qua): chốt điểm của bài vừa rồi và gửi lên cho mọi người */
+  const finalizeScore = useCallback(() => {
+    const m = metaRef.current;
+    metaRef.current = null;
+    const mc = micRef.current;
+    mc.setCounting(false);
+    if (!m || mc.status !== "on") return;
+    const r = mc.finish();
+    if (r) void send({ type: "score", itemId: m.id, title: m.title, by: m.by, score: r.score });
+  }, [send]);
 
   useEffect(() => {
     const url = window.location.origin;
@@ -64,7 +84,11 @@ export default function TvPage() {
           },
           onStateChange: (e) => {
             const s = stateRef.current;
-            if (e.data === YT_ENDED) reportEnded(loadedIdRef.current);
+            if (e.data === YT_ENDED) {
+              finalizeScore();
+              reportEnded(loadedIdRef.current);
+            }
+            micRef.current.setCounting(e.data === YT_PLAYING);
             // Người đứng ở laptop bấm dừng / phát trên trình phát YouTube: báo cho mọi người
             if (e.data === YT_PAUSED && !s.paused && s.nowPlaying?.id === loadedIdRef.current) {
               void send({ type: "pause", paused: true });
@@ -104,12 +128,16 @@ export default function TvPage() {
     const s = stateRef.current;
     if (!s.nowPlaying) {
       if (loadedIdRef.current) {
+        finalizeScore();
         p.stopVideo();
         loadedIdRef.current = null;
       }
       return;
     }
     if (loadedIdRef.current !== s.nowPlaying.id) {
+      finalizeScore(); // bài trước (nếu bị bỏ qua giữa chừng)
+      metaRef.current = { id: s.nowPlaying.id, title: s.nowPlaying.title, by: s.nowPlaying.addedBy };
+      micRef.current.begin();
       loadedIdRef.current = s.nowPlaying.id;
       setPlayerError("");
       p.loadVideoById({ videoId: s.nowPlaying.videoId });
@@ -119,7 +147,8 @@ export default function TvPage() {
     const ps = p.getPlayerState();
     if (s.paused && ps === YT_PLAYING) p.pauseVideo();
     if (!s.paused && ps === YT_PAUSED) p.playVideo();
-  }, []);
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [finalizeScore]);
 
   useEffect(() => {
     syncPlayer();
@@ -173,12 +202,21 @@ export default function TvPage() {
             {!started && state.nowPlaying && (
               <p className="tv__text">Up first: {state.nowPlaying.title}</p>
             )}
+            <MicControl mic={mic} />
           </div>
           {qr && <img className="tv__qr" src={qr} alt={`QR code for ${joinUrl}`} width={360} height={360} />}
         </section>
       )}
 
       {started && currentId && playerError && <div className="tv__error">{playerError}</div>}
+
+      {started && !idle && (
+        <div className="tv__mic">
+          <MicControl mic={mic} compact />
+        </div>
+      )}
+
+      <ScoreOverlay entry={state.scores?.[0] ?? null} />
     </main>
   );
 }
