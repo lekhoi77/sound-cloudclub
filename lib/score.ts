@@ -82,8 +82,9 @@ export class Scorer {
     return this.total;
   }
 
-  result(): ScoreResult | null {
-    if (this.total < MIN_SONG_SECONDS) return null;
+  /** `minSeconds`: bài thật cần ít nhất 30 giây; điểm tạm thời / thử mic dùng ngưỡng ngắn hơn */
+  result(minSeconds = MIN_SONG_SECONDS): ScoreResult | null {
+    if (this.total < minSeconds) return null;
     const ratio = this.voiced / this.total;
     if (ratio < MIN_VOICED_RATIO) return null;
     const part = clamp(ratio / 0.4, 0, 1);

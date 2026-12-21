@@ -8,6 +8,10 @@ const FFT = 2048;
 const TICK_MS = 40;
 
 export type MicStatus = "off" | "starting" | "on" | "error";
+export type MicTest = { running: boolean; left: number; result: ScoreResult | null; done: boolean };
+
+const TEST_SECONDS = 10;
+const LIVE_MIN_SECONDS = 8;
 
 /**
  * Nghe mic gắn vào laptop (qua soundcard) và chấm điểm từng bài.
@@ -20,6 +24,10 @@ export function useMicScore() {
   const [voiced, setVoiced] = useState(false);
   const [devices, setDevices] = useState<MediaDeviceInfo[]>([]);
   const [deviceId, setDeviceId] = useState("");
+  /** Điểm tạm thời của bài đang hát (cập nhật mỗi giây) */
+  const [live, setLive] = useState<ScoreResult | null>(null);
+  const [test, setTest] = useState<MicTest>({ running: false, left: 0, result: null, done: false });
+  const testRef = useRef<{ scorer: Scorer; elapsed: number } | null>(null);
 
   const ctxRef = useRef<AudioContext | null>(null);
   const streamRef = useRef<MediaStream | null>(null);
@@ -90,6 +98,19 @@ export function useMicScore() {
           last = now;
           let isVoiced = false;
           if (countingRef.current) isVoiced = scorerRef.current.push(rms, freq, clarity, dt);
+          const t = testRef.current;
+          if (t) {
+            const v = t.scorer.push(rms, freq, clarity, dt);
+            if (!countingRef.current) isVoiced = v;
+            t.elapsed += dt;
+            if (t.elapsed >= TEST_SECONDS) {
+              testRef.current = null;
+              setTest({ running: false, left: 0, result: t.scorer.result(5), done: true });
+            } else if (n % 5 === 0) {
+              setTest({ running: true, left: Math.ceil(TEST_SECONDS - t.elapsed), result: null, done: false });
+            }
+          }
+          if (n % 25 === 24 && countingRef.current) setLive(scorerRef.current.result(LIVE_MIN_SECONDS));
           smooth = Math.max(rms, smooth * 0.8);
           if (++n % 3 === 0) {
             setLevel(Math.min(1, smooth * 3));
@@ -121,6 +142,9 @@ export function useMicScore() {
   );
 
   const disable = useCallback(() => {
+    testRef.current = null;
+    setTest({ running: false, left: 0, result: null, done: false });
+    setLive(null);
     stop();
     setStatus("off");
   }, [stop]);
@@ -135,16 +159,24 @@ export function useMicScore() {
   /** Bắt đầu chấm một bài mới */
   const begin = useCallback(() => {
     scorerRef.current = new Scorer();
+    setLive(null);
+  }, []);
+
+  /** Hát thử 10 giây để xem điểm ngay (không gửi lên máy chủ) */
+  const startTest = useCallback(() => {
+    testRef.current = { scorer: new Scorer(), elapsed: 0 };
+    setTest({ running: true, left: TEST_SECONDS, result: null, done: false });
   }, []);
 
   /** Kết thúc bài: trả điểm (hoặc null nếu hát quá ít / bài quá ngắn) và chuẩn bị cho bài sau */
   const finish = useCallback((): ScoreResult | null => {
     const r = scorerRef.current.result();
     scorerRef.current = new Scorer();
+    setLive(null);
     return r;
   }, []);
 
-  return { status, error, level, voiced, devices, deviceId, enable, disable, setCounting, begin, finish };
+  return { status, error, level, voiced, devices, deviceId, live, test, startTest, enable, disable, setCounting, begin, finish };
 }
 
 export type MicScore = ReturnType<typeof useMicScore>;

@@ -1417,3 +1417,14 @@ button {
   font-size: var(--size-32);
   font-weight: 700;
 }
+.mic__live {
+  font-size: var(--size-16);
+  font-weight: 700;
+  color: #5be37d;
+}
+.mic__result {
+  flex-basis: 100%;
+  margin: 0;
+  font-size: var(--size-14);
+  color: var(--text-inverse);
+}

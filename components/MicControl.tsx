@@ -27,6 +27,12 @@ export function MicControl({ mic, compact = false }: { mic: MicScore; compact?: 
               ))}
             </select>
           )}
+          {compact && mic.live && <span className="mic__live">Live {mic.live.score}</span>}
+          {!compact && (
+            <button type="button" className="mic__btn" onClick={mic.startTest} disabled={mic.test.running}>
+              {mic.test.running ? `Sing now… ${mic.test.left}s` : "Test mic (10s)"}
+            </button>
+          )}
           <button type="button" className="mic__btn" onClick={mic.disable} title="Turn off mic scoring">
             <MicrophoneSlash size={18} aria-hidden="true" />
             Scoring on
@@ -37,6 +43,13 @@ export function MicControl({ mic, compact = false }: { mic: MicScore; compact?: 
           <Microphone size={18} aria-hidden="true" />
           {mic.status === "starting" ? "Starting…" : "Turn on mic scoring"}
         </button>
+      )}
+      {!compact && mic.test.done && (
+        <p className="mic__result">
+          {mic.test.result
+            ? `Test score ${mic.test.result.score}. Singing ${mic.test.result.singing}%, in tune ${mic.test.result.intonation}%, steady ${mic.test.result.stability}%.`
+            : "Didn't hear any singing. Move the mic closer or turn up the input."}
+        </p>
       )}
       {mic.status === "error" && mic.error && <p className="mic__error">{mic.error}</p>}
     </div>
