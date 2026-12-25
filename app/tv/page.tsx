@@ -37,6 +37,12 @@ export default function TvPage() {
   const mic = useMicScore();
   const micRef = useRef(mic);
   micRef.current = mic;
+
+  // Mic luôn tự bật khi mở màn laptop (người dùng điện thoại không cần biết)
+  const ensureMic = mic.ensure;
+  useEffect(() => {
+    ensureMic();
+  }, [ensureMic]);
   const metaRef = useRef<{ id: string; title: string; by: string } | null>(null);
 
   /** Hết bài (hoặc bị bỏ qua): chốt điểm của bài vừa rồi và gửi lên cho mọi người */
@@ -193,7 +199,11 @@ export default function TvPage() {
             <h1 className="tv__title">Scan to pick a song</h1>
             {joinUrl && <p className="tv__url">{joinUrl.replace(/^https?:\/\//, "")}</p>}
             {!started ? (
-              <button type="button" className="btn btn--light tv__start" onClick={() => setStarted(true)}>
+              <button type="button" className="btn btn--light tv__start" onClick={() => {
+                  ensureMic();
+                  setStarted(true);
+                }}
+              >
                 Start the party
               </button>
             ) : (
@@ -210,7 +220,7 @@ export default function TvPage() {
 
       {started && currentId && playerError && <div className="tv__error">{playerError}</div>}
 
-      {started && !idle && (
+      {started && !idle && (mic.live || mic.status === "error") && (
         <div className="tv__mic">
           <MicControl mic={mic} compact />
         </div>

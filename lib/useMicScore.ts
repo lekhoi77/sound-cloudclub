@@ -19,6 +19,8 @@ const LIVE_MIN_SECONDS = 8;
  */
 export function useMicScore() {
   const [status, setStatus] = useState<MicStatus>("off");
+  const statusRef = useRef<MicStatus>("off");
+  statusRef.current = status;
   const [error, setError] = useState("");
   const [level, setLevel] = useState(0);
   const [voiced, setVoiced] = useState(false);
@@ -75,8 +77,20 @@ export function useMicScore() {
         const track = stream.getAudioTracks()[0];
         setDeviceId(track?.getSettings().deviceId ?? id ?? "");
         const ctx = new AudioContext();
-        await ctx.resume();
         ctxRef.current = ctx;
+        // Trình duyệt chỉ cho AudioContext chạy sau một cú chạm/bấm: nếu chưa được thì đợi cú bấm đầu tiên
+        void ctx.resume().catch(() => {});
+        if (ctx.state !== "running") {
+          const wake = () => {
+            void ctx.resume().catch(() => {});
+            if (ctx.state === "running") {
+              window.removeEventListener("pointerdown", wake);
+              window.removeEventListener("keydown", wake);
+            }
+          };
+          window.addEventListener("pointerdown", wake);
+          window.addEventListener("keydown", wake);
+        }
         const analyser = ctx.createAnalyser();
         analyser.fftSize = FFT;
         ctx.createMediaStreamSource(stream).connect(analyser);
@@ -141,13 +155,11 @@ export function useMicScore() {
     [listDevices, stop],
   );
 
-  const disable = useCallback(() => {
-    testRef.current = null;
-    setTest({ running: false, left: 0, result: null, done: false });
-    setLive(null);
-    stop();
-    setStatus("off");
-  }, [stop]);
+  /** Bật nếu chưa bật (gọi khi mở trang và khi bấm Start); không làm gì nếu mic đang chạy */
+  const ensure = useCallback(() => {
+    if (statusRef.current === "on" || statusRef.current === "starting") return;
+    void enable();
+  }, [enable]);
 
   useEffect(() => stop, [stop]);
 
@@ -176,7 +188,7 @@ export function useMicScore() {
     return r;
   }, []);
 
-  return { status, error, level, voiced, devices, deviceId, live, test, startTest, enable, disable, setCounting, begin, finish };
+  return { status, error, level, voiced, devices, deviceId, live, test, startTest, enable, ensure, setCounting, begin, finish };
 }
 
 export type MicScore = ReturnType<typeof useMicScore>;
