@@ -798,16 +798,31 @@ button {
 }
 .tv__back {
   position: absolute;
-  top: 24px;
-  left: 24px;
+  top: max(16px, env(safe-area-inset-top));
+  left: 16px;
+  z-index: 5;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 12px;
-  border: 1px solid var(--border-inverse);
+  gap: 4px;
+  padding: 8px 8px 8px 4px;
   color: var(--text-inverse);
   font-size: var(--size-16);
-  font-weight: 700;
+  font-weight: 500;
+}
+@media (max-width: 767px) {
+  /* chừa chỗ cho nút Back, và cho phép cuộn nếu màn quá thấp */
+  .tv__idle {
+    padding-top: calc(max(16px, env(safe-area-inset-top)) + 44px);
+    overflow-y: auto;
+    align-items: flex-start;
+  }
+}
+@media (min-width: 768px) {
+  .tv__back {
+    top: 24px;
+    left: 24px;
+    font-size: var(--size-20);
+  }
 }
 .tv__intro {
   display: flex;

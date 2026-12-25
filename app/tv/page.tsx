@@ -189,7 +189,7 @@ export default function TvPage() {
         <section className="tv__idle">
           <Link href="/home" className="tv__back">
             <CaretLeft size={20} aria-hidden="true" />
-            Back to home
+            Back
           </Link>
           <div className="tv__intro">
             <div className="tv__brand">
